@@ -22,37 +22,47 @@ par des profs **bénévoles**, pour les familles de la ville.
 
 ## 3. Parcours élève
 
-```
-Accueil → Niveau (classe) → Matière → Prof* → Date/heure → Lieu* → Coordonnées → Confirmation
-```
-\* étape sautée s'il n'y a qu'un seul choix possible.
+La référence détaillée (dictionnaire de données, liste des routes) est le
+*Dossier de conception* sur Notion. Ce fichier n'en garde que l'essentiel.
 
-- **Date/heure** : calendrier fait maison (jours disponibles puis créneaux).
-- **Coordonnées** : prénom de l'élève, email du parent (téléphone : à décider),
-  avec le **récapitulatif du rendez-vous affiché en haut**, avant de valider.
-- **Confirmation** : écran dédié et email contenant un fichier `.ics` et un
-  bouton « Annuler ».
-- **Annulation en deux temps** : le lien ouvre un récap (GET), l'annulation
-  se fait par un bouton (POST), pour que les antivirus d'emails qui « cliquent »
-  sur les liens n'annulent rien par erreur.
-- Rendez-vous **confirmé directement** (pas de double opt-in), protégé par des
-  mesures anti-abus (limitation de débit, Turnstile, plafonds).
+```
+Accueil → Niveau → Matière → Créneau (date + heure) → Infos → Récapitulatif → Validation par email
+```
+
+- **Créneau** : calendrier fait maison. Seuls les créneaux où au moins un
+  bénévole est disponible sont affichés, avec leur lieu.
+- **Bénévole attribué automatiquement** : le parent ne choisit pas le prof. Si
+  plusieurs bénévoles ont le même créneau, c'est celui qui l'a ajouté en premier.
+- **Infos** : première question, l'élève est-il majeur ?
+  - majeur : « Votre prénom », « Votre email » ;
+  - mineur : « Prénom de l'enfant », « Email du parent » ;
+  - case obligatoire d'acceptation de la politique de confidentialité.
+- **Récapitulatif** avant confirmation, avec possibilité de modifier chaque étape.
+- **Validation par email** : la réservation est mise en attente et un lien
+  valable **30 minutes** est envoyé. Passé ce délai, le créneau est libéré.
+  Pages : « Vérifiez vos emails », « Réservation confirmée », « Lien expiré ».
+- **Emails de confirmation** au parent (ou à l'élève majeur) et au bénévole,
+  chacun avec un lien d'annulation.
+- **Annulation en deux temps** : le lien ouvre un récap (GET), l'annulation se
+  fait par un bouton (POST), pour que les messageries qui ouvrent les liens
+  automatiquement n'annulent rien. L'autre personne est prévenue par email.
+- **Anti-spam** : limite de réservations par email et par adresse IP.
 
 ## 4. Bénévoles et admins
 
-- Pas d'inscription publique. Un bénévole est **créé par un admin** après sa
-  rencontre avec la personne chargée des admissions.
-- Connexion par **lien magique** envoyé par email (sans mot de passe).
-- Le lien n'est envoyé qu'aux comptes actifs. La réponse affichée est
-  **identique** dans tous les cas, pour ne pas révéler quels emails existent.
-- Le bénévole gère ses créneaux, matières, classes et lieux. L'admin gère les
-  bénévoles, les matières et les lieux.
+- **Phase 1** : pas d'espace bénévole. Bénévoles, matières, niveaux et créneaux
+  sont ajoutés directement en base par script.
+- **Phase 2 (dashboard)** : connexion des bénévoles et des admins par lien
+  magique, sans inscription publique. Le lien n'est envoyé qu'aux comptes
+  actifs, avec une réponse identique dans tous les cas.
 
 ## 5. RGPD
 
-- Données minimales : prénom de l'élève, email du parent (et éventuellement son
-  téléphone).
-- Purge automatique des rendez-vous passés (tâche planifiée).
+- Données stockées : prénom de l'élève, email, majeur ou non. Pas de téléphone.
+- Date d'acceptation de la politique de confidentialité enregistrée.
+- Élève mineur : c'est le parent qui réserve et donne son consentement.
+- Suppression automatique **3 mois après la date du cours**, ou avant sur
+  demande (adresse de contact dans la politique de confidentialité).
 - L'**association est responsable du traitement**.
 
 ## 6. Stack technique
@@ -60,9 +70,9 @@ Accueil → Niveau (classe) → Matière → Prof* → Date/heure → Lieu* → 
 ### Back-end
 - Java 25, Spring Boot 4
 - Spring Data JPA, PostgreSQL, Flyway (migrations)
-- Spring Security avec `oneTimeTokenLogin` (lien magique)
-- Spring Mail + Thymeleaf (emails), `@Scheduled` (purge automatique)
-- Bucket4j (limitation de débit), Cloudflare Turnstile (anti-bot)
+- Spring Security avec `oneTimeTokenLogin` (lien magique) : phase 2 seulement
+- Spring Mail + Thymeleaf (emails), `@Scheduled` (expiration des réservations non validées, purge à 3 mois)
+- Bucket4j (limitation de débit), Cloudflare Turnstile plus tard si besoin
 - springdoc-openapi (Swagger), erreurs au format `ProblemDetail`
 
 ### Front-end
@@ -91,8 +101,7 @@ Accueil → Niveau (classe) → Matière → Prof* → Date/heure → Lieu* → 
 - Maquette cliquable (style « surligneur sur cahier », bleu marine + jaune
   fluo) : https://claude.ai/artifact/J4PdCjSC5ZiPtqKbagvXN3
 - Maquette basse fidélité sur Figma (page « low fidelity »). Points relevés à
-  la relecture : ajouter le choix du prof et du lieu, rendre la barre de
-  progression cohérente, agrandir boutons et champs, placer le récap avant la
+  la relecture : rendre la barre de progression cohérente, agrandir boutons et champs, placer le récap avant la
   validation, ajouter l'écran de confirmation, corriger la signature et les
   fautes.
 
@@ -101,12 +110,15 @@ Accueil → Niveau (classe) → Matière → Prof* → Date/heure → Lieu* → 
 - Tableau : https://github.com/users/Tim-Fromentin/projects/8
   (champs *Estimation (soirées)* et *Difficulté*).
 - Préfixes des tickets : `[DÉCISION]`, `[OTHER]`, `[BACK]`, `[FRONT]`.
-- Ordre de départ : #1 décisions de l'association → #2 monorepo → #3 Spring Boot + Docker →
-  #4 schéma Flyway → #5 entités + données de test → #6 `GET /api/matieres` →
-  #7 profs par matière/classe → #8 jours dispo et créneaux, en parallèle de
-  #19 à #23 (mise en place d'Angular).
+- Ordre du back : #2 monorepo → #3 Spring Boot + Docker → #4 schéma Flyway →
+  #5 entités + script de données → #6 `GET /api/levels` → #7 matières d'un
+  niveau → #8 créneaux libres → #9 création d'une réservation → #40 validation
+  → #10 emails → #11 annulation. Les tickets marqués « (phase 2) » attendent.
+- Front en parallèle à partir de #19 (mise en place d'Angular).
 
 ## 10. Points encore ouverts
 
-- Demander le téléphone du parent ou non.
-- Décisions à valider avec l'association (ticket #1).
+- Décisions à valider avec l'association (ticket #1) : ajout des bénévoles réservé aux
+  admins, réservation par un mineur seul, visio, hébergeur, limites anti-spam.
+- Deux jetons d'annulation (parent et bénévole) au lieu d'un seul, à reporter
+  dans le dictionnaire de données (voir #4).
