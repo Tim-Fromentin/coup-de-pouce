@@ -1,0 +1,27 @@
+# 8081 car le port 8080 est déjà pris par Apache (XAMPP/WAMP) sur ce PC
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: back
+
+  # Lit le .env situé dans back/ (le dossier depuis lequel l'appli est lancée)
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway crée les tables, Hibernate vérifie seulement qu'elles correspondent aux entités
+      ddl-auto: validate
+
+  # Mailpit en dev (SMTP sur le port 1025)
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
