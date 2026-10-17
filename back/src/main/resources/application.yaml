@@ -21,6 +21,11 @@ spring:
       # Flyway crée les tables, Hibernate vérifie seulement qu'elles correspondent aux entités
       ddl-auto: validate
 
+  # Les erreurs générées par Spring (404, 400…) renvoient un JSON au format ProblemDetail (RFC 9457)
+  mvc:
+    problemdetails:
+      enabled: true
+
   # Mailpit en dev (SMTP sur le port 1025)
   mail:
     host: ${MAIL_HOST:localhost}
