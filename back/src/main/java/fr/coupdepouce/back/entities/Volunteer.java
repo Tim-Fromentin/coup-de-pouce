@@ -67,4 +67,11 @@ public class Volunteer {
     protected Volunteer() {
 
     }
+
+    public Volunteer(String firstName, String lastName, String email, boolean active) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.active = active;
+    }
 }
