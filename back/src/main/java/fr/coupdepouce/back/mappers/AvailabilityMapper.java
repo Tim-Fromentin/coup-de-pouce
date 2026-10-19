@@ -8,12 +8,12 @@ import fr.coupdepouce.back.entities.Location;
 public class AvailabilityMapper {
     public static SlotDto mapToDto(Availability availability) {
         Location location = availability.getLocation();
-            LocationDto newLocation = new LocationDto(
-                location.getName(),
-                location.getAddress(),
-                location.getPostalCode(),
-                location.getCity()
-            );
+        LocationDto newLocation = new LocationDto(
+            location.getName(),
+            location.getAddress(),
+            location.getPostalCode(),
+            location.getCity()
+        );
         return new SlotDto(
             newLocation,
             availability.getStartAt(),
