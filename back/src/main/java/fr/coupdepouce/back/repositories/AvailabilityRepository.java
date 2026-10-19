@@ -15,7 +15,7 @@ public interface AvailabilityRepository extends JpaRepository<Availability, UUID
         "where a.active = true and a.volunteer.active = true " +
         "and vk.level.id = :levelId and vk.subject.id = :subjectId and a.startAt >= :periodStart and a.startAt < :periodEnd and a.startAt > :now " +
         "and not exists (select r from Reservation r where r.availability.id = a.id and " +
-        "(r.status = 'CONFIRMED' or (r.status = 'PENDING' and r.validationExpiresAt > :now) ) ) ")
+        "(r.status = 'CONFIRMED' or (r.status = 'PENDING' and r.validationExpiresAt > :now) ) ) order by a.startAt")
     List<Availability> findAvailability(@Param("levelId") UUID levelId, @Param("subjectId") UUID subjectId, @Param("periodStart")
     Instant periodStart, @Param("periodEnd") Instant periodEnd, @Param("now") Instant now);
 }
