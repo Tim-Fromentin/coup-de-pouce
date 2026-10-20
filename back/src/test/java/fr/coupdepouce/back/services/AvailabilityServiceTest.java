@@ -10,8 +10,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -23,8 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 public class AvailabilityServiceTest {
 
-    @Autowired
-    AvailabilityService availabilityService;
+    // « Maintenant » figé au 1er octobre 2026 : les créneaux de fin octobre restent à venir quel que soit le jour du test
+    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
 
     @Autowired
     AvailabilityRepository availabilityRepository;
@@ -46,6 +49,9 @@ public class AvailabilityServiceTest {
 
     @Test
     public void testChangeDate() {
+        AvailabilityService availabilityService = new AvailabilityService(
+            availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
+
         Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
         Level cp = levelRepository
             .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))

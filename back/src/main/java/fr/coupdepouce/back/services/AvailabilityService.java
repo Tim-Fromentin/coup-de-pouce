@@ -12,6 +12,7 @@ import fr.coupdepouce.back.repositories.SubjectRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -25,11 +26,13 @@ public class AvailabilityService {
     private final AvailabilityRepository availabilityRepository;
     private final LevelRepository levelRepository;
     private final SubjectRepository subjectRepository;
+    private final Clock clock;
 
-    public AvailabilityService(AvailabilityRepository availabilityRepository, LevelRepository levelRepository, SubjectRepository subjectRepository) {
+    public AvailabilityService(AvailabilityRepository availabilityRepository, LevelRepository levelRepository, SubjectRepository subjectRepository, Clock clock) {
         this.availabilityRepository = availabilityRepository;
         this.levelRepository = levelRepository;
         this.subjectRepository = subjectRepository;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +52,7 @@ public class AvailabilityService {
         if (periode < 0){
             throw new BadRequestException("La date de fin doit être après la date de début.");
         }
-        Instant now = Instant.now();
+        Instant now = Instant.now(clock);
 
         ZoneId paris = ZoneId.of("Europe/Paris");
         Instant from = periodStart.atStartOfDay(paris).toInstant();
