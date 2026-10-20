@@ -21,7 +21,7 @@ public class Availability {
     private Volunteer volunteer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id")
+    @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
 
