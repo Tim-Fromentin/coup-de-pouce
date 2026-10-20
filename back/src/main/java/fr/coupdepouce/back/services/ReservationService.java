@@ -1,0 +1,90 @@
+package fr.coupdepouce.back.services;
+
+
+import fr.coupdepouce.back.entities.Availability;
+import fr.coupdepouce.back.entities.Level;
+import fr.coupdepouce.back.entities.Reservation;
+import fr.coupdepouce.back.entities.Subject;
+import fr.coupdepouce.back.exceptions.ConflictException;
+import fr.coupdepouce.back.exceptions.NotFoundException;
+import fr.coupdepouce.back.repositories.AvailabilityRepository;
+import fr.coupdepouce.back.repositories.LevelRepository;
+import fr.coupdepouce.back.repositories.ReservationRepository;
+import fr.coupdepouce.back.repositories.SubjectRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class ReservationService {
+    private final LevelRepository levelRepository;
+    private final SubjectRepository subjectRepository;
+    private final AvailabilityRepository availabilityRepository;
+    private final ReservationRepository reservationRepository;
+    private final Clock clock;
+    private final TokenService tokenService;
+
+    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService) {
+        this.levelRepository = levelRepository;
+        this.subjectRepository = subjectRepository;
+        this.availabilityRepository = availabilityRepository;
+        this.reservationRepository = reservationRepository;
+        this.clock = clock;
+        this.tokenService = tokenService;
+    }
+
+    @Transactional(readOnly = false)
+    public void reserve(UUID levelId,
+                        UUID subjectId,
+                        Instant period,
+                        UUID locationId,
+                        boolean isAdult,
+                        String firstName,
+                        String email
+    ){
+
+        Instant now = Instant.now(clock);
+        Instant consentAt = Instant.now(clock);
+        Instant validationExpiresAt = now.plus(Duration.of(30, ChronoUnit.MINUTES));
+
+        String validationToken = tokenService.createToken();
+        String parentCancelToken = tokenService.createToken();
+        String volunteerCancelToken = tokenService.createToken();
+
+        String validationTokenHash = tokenService.hash(validationToken);
+        String parentCancelTokenHash = tokenService.hash(parentCancelToken);
+        String volunteerCancelTokenHash = tokenService.hash(volunteerCancelToken);
+
+        Optional<Level> level = levelRepository.findById(levelId);
+        Optional<Subject> subject = subjectRepository.findById(subjectId);
+        Optional<Availability> availability = availabilityRepository.findAvailabilityByDate(levelId, subjectId, period, locationId, now);
+        if (level.isEmpty()){
+            throw new NotFoundException("Aucun niveau n'a été trouvé.");
+        }
+        if (subject.isEmpty()){
+            throw new NotFoundException("Aucune matière n'a été trouvée.");
+        }
+        if (availability.isEmpty()){
+            throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
+        }
+        Reservation reservation = new Reservation(isAdult,
+            firstName,
+            email,
+            consentAt,
+            validationTokenHash,
+            validationExpiresAt,
+            parentCancelTokenHash,
+            volunteerCancelTokenHash,
+            availability.get(),
+            level.get(),
+            subject.get()
+        );
+        reservationRepository.save(reservation);
+    }
+}
