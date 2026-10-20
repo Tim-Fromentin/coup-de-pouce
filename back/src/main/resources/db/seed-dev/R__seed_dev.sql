@@ -41,7 +41,6 @@ ON CONFLICT DO NOTHING;
 -- Cas particuliers :
 --   ...0005-000000000003 et ...0005-000000000004 : Alice et Chloé à la même heure ;
 --     Alice a ajouté le sien en premier (created_at plus ancien), c'est elle qui doit être choisie.
---   ...0005-000000000006 : sans lieu = visio.
 --   ...0005-000000000010 : inactif, ne doit jamais être proposé.
 INSERT INTO availability (id, volunteer_id, start_at, end_at, location_id, active, created_at)
 VALUES ('00000000-0000-0000-0005-000000000001', '00000000-0000-0000-0004-000000000001',
@@ -61,7 +60,7 @@ VALUES ('00000000-0000-0000-0005-000000000001', '00000000-0000-0000-0004-0000000
         '00000000-0000-0000-0003-000000000001', true, now() - interval '8 days'),
        ('00000000-0000-0000-0005-000000000006', '00000000-0000-0000-0004-000000000003',
         date_trunc('day', now()) + interval '4 days 17 hours', date_trunc('day', now()) + interval '4 days 18 hours',
-        NULL, true, now() - interval '7 days'),
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '7 days'),
        ('00000000-0000-0000-0005-000000000007', '00000000-0000-0000-0004-000000000001',
         date_trunc('day', now()) + interval '6 days 13 hours', date_trunc('day', now()) + interval '6 days 14 hours',
         '00000000-0000-0000-0003-000000000002', true, now() - interval '6 days'),
