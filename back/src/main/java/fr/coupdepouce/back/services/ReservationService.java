@@ -11,6 +11,7 @@ import fr.coupdepouce.back.repositories.AvailabilityRepository;
 import fr.coupdepouce.back.repositories.LevelRepository;
 import fr.coupdepouce.back.repositories.ReservationRepository;
 import fr.coupdepouce.back.repositories.SubjectRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,6 +86,10 @@ public class ReservationService {
             level.get(),
             subject.get()
         );
-        reservationRepository.save(reservation);
+        try {
+        reservationRepository.saveAndFlush(reservation);
+        } catch (DataIntegrityViolationException e){
+            throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
+        }
     }
 }
