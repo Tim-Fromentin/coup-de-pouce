@@ -1,0 +1,24 @@
+package fr.coupdepouce.back.controllers;
+
+import fr.coupdepouce.back.dto.CreateReservationRequest;
+import fr.coupdepouce.back.entities.Reservation;
+import fr.coupdepouce.back.services.ReservationService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("api/reservations")
+public class ReservationController {
+    private final ReservationService reservationService;
+
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
+    }
+
+    @PostMapping("")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void reserve(@Valid @RequestBody CreateReservationRequest request){
+        reservationService.reserve(request.levelId(), request.subjectId(), request.startAt(), request.locationId(), request.isAdult(), request.firstName(), request.email());
+    }
+}
