@@ -86,6 +86,7 @@ public class ReservationService {
             level.get(),
             subject.get()
         );
+        reservationRepository.expirePendingReservations(availability.get().getId(), now);
         try {
         reservationRepository.saveAndFlush(reservation);
         } catch (DataIntegrityViolationException e){
