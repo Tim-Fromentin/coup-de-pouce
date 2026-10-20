@@ -68,4 +68,12 @@ public class Location {
     protected Location() {
 
     }
+
+    public Location(String name, String address, String postalCode, String city, boolean active) {
+        this.name = name;
+        this.address = address;
+        this.postalCode = postalCode;
+        this.city = city;
+        this.active = active;
+    }
 }
