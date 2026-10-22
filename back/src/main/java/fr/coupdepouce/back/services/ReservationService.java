@@ -5,6 +5,7 @@ import fr.coupdepouce.back.entities.Availability;
 import fr.coupdepouce.back.entities.Level;
 import fr.coupdepouce.back.entities.Reservation;
 import fr.coupdepouce.back.entities.Subject;
+import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
 import fr.coupdepouce.back.exceptions.ExpiredException;
 import fr.coupdepouce.back.exceptions.NotFoundException;
@@ -12,6 +13,7 @@ import fr.coupdepouce.back.repositories.AvailabilityRepository;
 import fr.coupdepouce.back.repositories.LevelRepository;
 import fr.coupdepouce.back.repositories.ReservationRepository;
 import fr.coupdepouce.back.repositories.SubjectRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,14 +33,16 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final Clock clock;
     private final TokenService tokenService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService) {
+    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService, ApplicationEventPublisher applicationEventPublisher) {
         this.levelRepository = levelRepository;
         this.subjectRepository = subjectRepository;
         this.availabilityRepository = availabilityRepository;
         this.reservationRepository = reservationRepository;
         this.clock = clock;
         this.tokenService = tokenService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional(readOnly = false)
@@ -90,6 +94,7 @@ public class ReservationService {
         reservationRepository.expirePendingReservations(availability.get().getId(), now);
         try {
         reservationRepository.saveAndFlush(reservation);
+        applicationEventPublisher.publishEvent(new ReservationCreatedEvent(reservation.getEmail(), validationToken));
         } catch (DataIntegrityViolationException e){
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
