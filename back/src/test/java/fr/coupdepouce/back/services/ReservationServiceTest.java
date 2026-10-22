@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -44,6 +45,7 @@ public class ReservationServiceTest {
     VolunteerSkillRepository volunteerSkillRepository;
 
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
+    private static final Clock FIXED_CLOCK_MORE_1_HOUR = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
 
 
     @Test
@@ -87,7 +89,7 @@ public class ReservationServiceTest {
 
 
     @Test
-    public void reserveAvailabilityWithConflict(){
+    public void secondReservationOnSameSlotIsRejected(){
         TokenService tokenService = new TokenService();
         ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
 
@@ -131,5 +133,53 @@ public class ReservationServiceTest {
         assertThat(reservation.getValidationExpiresAt()).isEqualTo(Instant.parse("2026-10-01T00:30:00Z"));
         assertThat(reservation.getValidationTokenHash()).hasSize(64);
 
+    }
+
+    @Test
+    public void reserveAvailabilityExpired(){
+        TokenService tokenService = new TokenService();
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationServiceExpired = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK_MORE_1_HOUR, tokenService);
+
+
+
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+
+        Availability availability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 25, 1, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+
+        reservationService.reserve(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
+        reservationServiceExpired.reserve(cp.getId(),
+            math.getId(),
+            availability.getStartAt(),
+            mediatheque.getId(),
+            true,
+            "Léa",
+            "lea@gmail.com");
+        List<Reservation> result = reservationRepository.findAll();
+
+        assertThat(result)
+            .extracting(Reservation::getFirstName, Reservation::getStatus)
+            .containsExactlyInAnyOrder(
+                tuple("Léo", "EXPIRED"),
+                tuple("Léa", "PENDING")
+            );
     }
 }
