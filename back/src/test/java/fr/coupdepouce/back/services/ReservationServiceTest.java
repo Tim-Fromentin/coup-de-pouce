@@ -47,6 +47,7 @@ public class ReservationServiceTest {
     VolunteerSkillRepository volunteerSkillRepository;
 
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
+    private static final Clock ONE_SECOND_LATER = Clock.fixed(Instant.parse("2026-10-01T00:00:01Z"), ZoneOffset.UTC);
     private static final Clock ONE_HOUR_LATER_CLOCK = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
 
 
@@ -270,7 +271,55 @@ public class ReservationServiceTest {
         reservationRepository.save(reservation);
 
 
-        assertThatThrownBy(() ->reservationService.confirmReservation("false-token")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> reservationService.confirmReservation("false-token")).isInstanceOf(NotFoundException.class);
         assertThat(reservation.getStatus()).isEqualTo("PENDING");
+    }
+
+    @Test
+    public void confirmTwiceKeepsTheFirstConfirmation() {
+
+        TokenService tokenService = new TokenService();
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService secondReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_SECOND_LATER, tokenService);
+
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 25, 1, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        String token = "random-token-test";
+        String tokenHash = tokenService.hash(token);
+        Reservation reservation = new Reservation(true,
+            "Léo",
+            "leo@gmail.com",
+            FIXED_CLOCK.instant(),
+            tokenHash,
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            "FIeiokwslc$6",
+            "efeolw5&",
+            availability,
+            cp,
+            math);
+
+        reservationRepository.save(reservation);
+
+        reservationService.confirmReservation(token);
+        secondReservationService.confirmReservation(token);
+
+        assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(reservation.getConfirmedAt()).isEqualTo(FIXED_CLOCK.instant());
     }
 }
