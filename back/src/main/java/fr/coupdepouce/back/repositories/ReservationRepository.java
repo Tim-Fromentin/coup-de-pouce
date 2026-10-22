@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
@@ -14,4 +15,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
     @Query("update Reservation r set r.status = 'EXPIRED' " +
         "where r.status = 'PENDING' and r.validationExpiresAt <= :now and r.availability.id = :availabilityId")
     int expirePendingReservations(@Param("availabilityId") UUID availabilityId, @Param("now") Instant now);
+
+    Optional<Reservation> findByValidationTokenHash(String tokenHash);
 }
