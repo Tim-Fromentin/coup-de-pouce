@@ -1,7 +1,7 @@
 package fr.coupdepouce.back.controllers;
 
+import fr.coupdepouce.back.dto.ConfirmReservationRequest;
 import fr.coupdepouce.back.dto.CreateReservationRequest;
-import fr.coupdepouce.back.entities.Reservation;
 import fr.coupdepouce.back.services.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,5 +20,10 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void createReservation(@Valid @RequestBody CreateReservationRequest request){
         reservationService.createPendingReservation(request.levelId(), request.subjectId(), request.startAt(), request.locationId(), request.isAdult(), request.firstName(), request.email());
+    }
+
+    @PostMapping("/confirm")
+    public void confirmReservation(@Valid @RequestBody ConfirmReservationRequest request){
+        reservationService.confirmReservation(request.token());
     }
 }
