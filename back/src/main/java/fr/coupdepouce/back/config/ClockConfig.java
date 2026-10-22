@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-// Horloge injectée dans les services : les tests peuvent la remplacer par une horloge fixe
 @Configuration
 public class ClockConfig {
 
