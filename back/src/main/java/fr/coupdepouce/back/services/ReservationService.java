@@ -6,6 +6,7 @@ import fr.coupdepouce.back.entities.Level;
 import fr.coupdepouce.back.entities.Reservation;
 import fr.coupdepouce.back.entities.Subject;
 import fr.coupdepouce.back.exceptions.ConflictException;
+import fr.coupdepouce.back.exceptions.ExpiredException;
 import fr.coupdepouce.back.exceptions.NotFoundException;
 import fr.coupdepouce.back.repositories.AvailabilityRepository;
 import fr.coupdepouce.back.repositories.LevelRepository;
@@ -92,5 +93,27 @@ public class ReservationService {
         } catch (DataIntegrityViolationException e){
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
+    }
+
+    @Transactional(readOnly = false, noRollbackFor = ExpiredException.class)
+    public void confirmReservation(String token){
+        String tokenHash = tokenService.hash(token);
+        Instant now = Instant.now(clock);
+        Optional<Reservation> reservation = reservationRepository.findByValidationTokenHash(tokenHash);
+        if (reservation.isEmpty()){
+            throw new NotFoundException("Ce lien de validation n'existe pas.");
+        }
+        if (reservation.get().getStatus().equals("CONFIRMED")){
+            return;
+        }
+        if (!reservation.get().getStatus().equals("PENDING")){
+            throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
+        }
+        if (!reservation.get().getValidationExpiresAt().isAfter(now)){
+            reservation.get().setStatus("EXPIRED");
+            throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
+        }
+        reservation.get().setStatus("CONFIRMED");
+        reservation.get().setConfirmedAt(now);
     }
 }
