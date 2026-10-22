@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 public class AvailabilityServiceTest {
 
-    // « Maintenant » figé au 1er octobre 2026 : les créneaux de fin octobre restent à venir quel que soit le jour du test
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
 
     @Autowired
