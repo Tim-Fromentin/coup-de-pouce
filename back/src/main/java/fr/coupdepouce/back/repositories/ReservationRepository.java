@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("update Reservation r set r.status = 'EXPIRED' " +
         "where r.status = 'PENDING' and r.validationExpiresAt <= :now and r.availability.id = :availabilityId")
     int expirePendingReservations(@Param("availabilityId") UUID availabilityId, @Param("now") Instant now);
