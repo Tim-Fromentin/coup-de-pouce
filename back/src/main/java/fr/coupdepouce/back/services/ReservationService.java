@@ -41,9 +41,9 @@ public class ReservationService {
     }
 
     @Transactional(readOnly = false)
-    public void reserve(UUID levelId,
+    public void createPendingReservation(UUID levelId,
                         UUID subjectId,
-                        Instant period,
+                        Instant startAt,
                         UUID locationId,
                         boolean isAdult,
                         String firstName,
@@ -64,7 +64,7 @@ public class ReservationService {
 
         Optional<Level> level = levelRepository.findById(levelId);
         Optional<Subject> subject = subjectRepository.findById(subjectId);
-        Optional<Availability> availability = availabilityRepository.findAvailabilityByDate(levelId, subjectId, period, locationId, now);
+        Optional<Availability> availability = availabilityRepository.findOldestFreeAvailability(levelId, subjectId, startAt, locationId, now);
         if (level.isEmpty()){
             throw new NotFoundException("Aucun niveau n'a été trouvé.");
         }

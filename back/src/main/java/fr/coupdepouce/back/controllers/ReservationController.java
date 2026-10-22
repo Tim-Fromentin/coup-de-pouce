@@ -18,7 +18,7 @@ public class ReservationController {
 
     @PostMapping("")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void reserve(@Valid @RequestBody CreateReservationRequest request){
-        reservationService.reserve(request.levelId(), request.subjectId(), request.startAt(), request.locationId(), request.isAdult(), request.firstName(), request.email());
+    public void createReservation(@Valid @RequestBody CreateReservationRequest request){
+        reservationService.createPendingReservation(request.levelId(), request.subjectId(), request.startAt(), request.locationId(), request.isAdult(), request.firstName(), request.email());
     }
 }

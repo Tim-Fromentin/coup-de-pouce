@@ -45,11 +45,11 @@ public class ReservationServiceTest {
     VolunteerSkillRepository volunteerSkillRepository;
 
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
-    private static final Clock FIXED_CLOCK_MORE_1_HOUR = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
+    private static final Clock ONE_HOUR_LATER_CLOCK = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
 
 
     @Test
-    public void reserveAvailability(){
+    public void reserveFreeSlotCreatesPendingReservation(){
         TokenService tokenService = new TokenService();
         ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
 
@@ -76,7 +76,7 @@ public class ReservationServiceTest {
         ));
 
 
-        reservationService.reserve(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
+        reservationService.createPendingReservation(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
         List<Reservation> result = reservationRepository.findAll();
 
         assertThat(result).hasSize(1);
@@ -116,8 +116,8 @@ public class ReservationServiceTest {
         ));
 
 
-        reservationService.reserve(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
-        assertThatThrownBy(() -> reservationService.reserve(cp.getId(),
+        reservationService.createPendingReservation(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
+        assertThatThrownBy(() -> reservationService.createPendingReservation(cp.getId(),
             math.getId(),
             availability.getStartAt(),
             mediatheque.getId(),
@@ -136,10 +136,10 @@ public class ReservationServiceTest {
     }
 
     @Test
-    public void reserveAvailabilityExpired(){
+    public void expiredPendingReservationFreesTheSlot(){
         TokenService tokenService = new TokenService();
         ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
-        ReservationService reservationServiceExpired = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK_MORE_1_HOUR, tokenService);
+        ReservationService oneHourLaterReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_HOUR_LATER_CLOCK, tokenService);
 
 
 
@@ -165,8 +165,8 @@ public class ReservationServiceTest {
         ));
 
 
-        reservationService.reserve(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
-        reservationServiceExpired.reserve(cp.getId(),
+        reservationService.createPendingReservation(cp.getId(), math.getId(), availability.getStartAt(), mediatheque.getId(), true, "Léo", "leo@gmail.com");
+        oneHourLaterReservationService.createPendingReservation(cp.getId(),
             math.getId(),
             availability.getStartAt(),
             mediatheque.getId(),

@@ -19,11 +19,11 @@ public class AvailabilityController {
     }
 
     @GetMapping("/levels/{levelId}/subjects/{subjectId}/slots")
-    public List<SlotDto> getAvailability(
+    public List<SlotDto> getFreeSlots(
         @PathVariable UUID levelId,
         @PathVariable UUID subjectId,
         @RequestParam  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
         @RequestParam  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to){
-        return availabilityService.getAvailability(levelId, subjectId, from, to);
+        return availabilityService.getFreeSlots(levelId, subjectId, from, to);
     }
 }

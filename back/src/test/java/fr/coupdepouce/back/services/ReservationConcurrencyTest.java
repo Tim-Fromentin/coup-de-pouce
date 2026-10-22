@@ -50,7 +50,7 @@ public class ReservationConcurrencyTest {
 
 
     @Test
-    public void reserveConcurrency() throws Exception{
+    public void simultaneousReservationsGiveOneSuccessAndOneConflict() throws Exception{
 
         Instant startAt = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MINUTES);
 
@@ -76,15 +76,15 @@ public class ReservationConcurrencyTest {
         ));
 
 
-        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch startSignal = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
 
-        Future<String> leo = executor.submit(attempt(start, cp, math, availability, "Léo", "leo@gmail.com"));
-        Future<String> lea = executor.submit(attempt(start, cp, math, availability, "Léa", "lea@gmail.com"));
+        Future<String> leoResult = executor.submit(reservationAttempt(startSignal, cp, math, availability, "Léo", "leo@gmail.com"));
+        Future<String> leaResult = executor.submit(reservationAttempt(startSignal, cp, math, availability, "Léa", "lea@gmail.com"));
 
-        start.countDown();
+        startSignal.countDown();
 
-        List<String> results = List.of(leo.get(), lea.get());
+        List<String> results = List.of(leoResult.get(), leaResult.get());
         executor.shutdown();
 
         assertThat(results).containsExactlyInAnyOrder("OK", "CONFLICT");
@@ -100,12 +100,12 @@ public class ReservationConcurrencyTest {
         locationRepository.deleteAll();
     }
 
-    private Callable<String> attempt(CountDownLatch start, Level level, Subject subject,
+    private Callable<String> reservationAttempt(CountDownLatch startSignal, Level level, Subject subject,
                                      Availability availability, String firstName, String email) {
         return () -> {
-            start.await();
+            startSignal.await();
             try {
-                reservationService.reserve(level.getId(), subject.getId(), availability.getStartAt(),
+                reservationService.createPendingReservation(level.getId(), subject.getId(), availability.getStartAt(),
                     availability.getLocation().getId(), true, firstName, email);
                 return "OK";
             } catch (ConflictException e) {

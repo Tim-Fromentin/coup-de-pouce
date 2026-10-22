@@ -47,7 +47,7 @@ public class AvailabilityServiceTest {
     SubjectRepository subjectRepository;
 
     @Test
-    public void testChangeDate() {
+    public void returnsSlotsOfTheParisDayAroundDstChange() {
         AvailabilityService availabilityService = new AvailabilityService(
             availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
 
@@ -84,7 +84,7 @@ public class AvailabilityServiceTest {
         ));
 
 
-        List<SlotDto> result = availabilityService.getAvailability(
+        List<SlotDto> result = availabilityService.getFreeSlots(
             cp.getId(),
             math.getId(),
             LocalDate.of(2026, 10, 25),
