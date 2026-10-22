@@ -3,6 +3,7 @@ package fr.coupdepouce.back.services;
 import fr.coupdepouce.back.TestcontainersConfiguration;
 import fr.coupdepouce.back.entities.*;
 import fr.coupdepouce.back.exceptions.ConflictException;
+import fr.coupdepouce.back.exceptions.NotFoundException;
 import fr.coupdepouce.back.repositories.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -227,5 +228,49 @@ public class ReservationServiceTest {
 
         assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
         assertThat(reservation.getConfirmedAt()).isEqualTo(FIXED_CLOCK.instant());
+    }
+
+    @Test
+    public void confirmWithUnknownLinkIsRejected() {
+
+        TokenService tokenService = new TokenService();
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 25, 1, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        String token = "random-token-test";
+        String tokenHash = tokenService.hash(token);
+        Reservation reservation = new Reservation(true,
+            "Léo",
+            "leo@gmail.com",
+            FIXED_CLOCK.instant(),
+            tokenHash,
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            "FIeiokwslc$6",
+            "efeolw5&",
+            availability,
+            cp,
+            math);
+        reservationRepository.save(reservation);
+
+
+        assertThatThrownBy(() ->reservationService.confirmReservation("false-token")).isInstanceOf(NotFoundException.class);
+        assertThat(reservation.getStatus()).isEqualTo("PENDING");
     }
 }
