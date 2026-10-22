@@ -36,20 +36,20 @@ public class AvailabilityService {
     }
 
     @Transactional(readOnly = true)
-    public List<SlotDto> getAvailability(UUID levelID, UUID subjectID, LocalDate periodStart, LocalDate periodEnd){
-        Optional<Level> level = levelRepository.findById(levelID);
-        Optional<Subject> subject = subjectRepository.findById(subjectID);
-        long periode = ChronoUnit.DAYS.between(periodStart, periodEnd);
+    public List<SlotDto> getFreeSlots(UUID levelId, UUID subjectId, LocalDate periodStart, LocalDate periodEnd){
+        Optional<Level> level = levelRepository.findById(levelId);
+        Optional<Subject> subject = subjectRepository.findById(subjectId);
+        long periodDays = ChronoUnit.DAYS.between(periodStart, periodEnd);
         if (level.isEmpty()) {
             throw new NotFoundException("Aucun niveau n'a été trouvé");
         }
         if (subject.isEmpty()) {
             throw new NotFoundException("Aucune matière n'a été trouvée");
         }
-        if (periode > 62){
+        if (periodDays > 62){
             throw new BadRequestException("La période demandée ne peut pas dépasser 62 jours.");
         }
-        if (periode < 0){
+        if (periodDays < 0){
             throw new BadRequestException("La date de fin doit être après la date de début.");
         }
         Instant now = Instant.now(clock);
@@ -58,7 +58,7 @@ public class AvailabilityService {
         Instant from = periodStart.atStartOfDay(paris).toInstant();
         Instant to = periodEnd.atStartOfDay(paris).plusDays(1).toInstant();
 
-        return  availabilityRepository.findAvailability(levelID, subjectID, from, to, now)
+        return  availabilityRepository.findFreeAvailabilities(levelId, subjectId, from, to, now)
             .stream()
             .map(AvailabilityMapper::mapToDto)
             .distinct()
