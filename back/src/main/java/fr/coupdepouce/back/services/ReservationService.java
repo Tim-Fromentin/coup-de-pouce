@@ -95,7 +95,7 @@ public class ReservationService {
         }
     }
 
-    @Transactional(readOnly = false)
+    @Transactional(readOnly = false, noRollbackFor = ExpiredException.class)
     public void confirmReservation(String token){
         String tokenHash = tokenService.hash(token);
         Instant now = Instant.now(clock);
