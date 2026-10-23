@@ -51,10 +51,10 @@
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
-		<!-- Doc de l'API : /swagger-ui.html et /v3/api-docs -->
+		<!-- Spécification OpenAPI : /v3/api-docs (affichée par Scalar sur /scalar, sans Swagger UI) -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
 			<version>${springdoc.version}</version>
 		</dependency>
 
