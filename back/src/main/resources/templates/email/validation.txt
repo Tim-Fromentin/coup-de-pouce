@@ -1,0 +1,10 @@
+Confirmez votre réservation
+
+Bonjour,
+
+Vous venez de réserver un cours. Pour le confirmer, ouvrez ce lien :
+[(${link})]
+
+Ce lien est valable 30 minutes. Passé ce délai, le créneau sera libéré et vous devrez refaire votre réservation.
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email : aucune réservation ne sera confirmée.

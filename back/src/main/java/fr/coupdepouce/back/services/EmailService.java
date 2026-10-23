@@ -60,12 +60,13 @@ public class EmailService {
     private void send(Context context, String template, String to, String emailSubject) {
         try {
             String html = templateEngine.process(template, context);
+            String text = templateEngine.process(template + ".txt", context);
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
             helper.setFrom(from);
             helper.setSubject(emailSubject);
-            helper.setText(html, true);
+            helper.setText(text, html);
             mailSender.send(message);
         } catch (MessagingException e) {
             throw new IllegalStateException("Impossible d'envoyer l'email " + template, e);
