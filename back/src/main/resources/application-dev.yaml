@@ -6,6 +6,10 @@ spring:
   jpa:
     show-sql: true
 
+springdoc:
+  api-docs:
+    enabled: true
+
 logging:
   level:
     fr.coupdepouce: debug
