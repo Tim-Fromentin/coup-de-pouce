@@ -27,19 +27,48 @@ public class EmailService {
     }
 
     public void sendValidationEmail(String to, String validationToken) {
+        Context context = new Context();
+        context.setVariable("link", frontUrl + "/reservation/confirmer?token=" + validationToken);
+        send(context, "email/validation", to, "Confirmez votre réservation de cours");
+    }
+
+    public void sendParentConfirmationEmail(String to, String cancelToken, String studentFirstName, String level, String subject, String date, String locationName, String locationAddress) {
+        Context context = new Context();
+        context.setVariable("cancelLink", frontUrl + "/reservation/annuler?token=" + cancelToken);
+        context.setVariable("studentFirstName", studentFirstName);
+        context.setVariable("level", level);
+        context.setVariable("subject", subject);
+        context.setVariable("date", date);
+        context.setVariable("locationName", locationName);
+        context.setVariable("locationAddress", locationAddress);
+        send(context, "email/parent-confirmation", to, "Votre réservation est confirmée");
+    }
+
+    public void sendVolunteerConfirmationEmail(String to, String cancelToken, String volunteerFirstName, String studentFirstName, String level, String subject, String date, String locationName, String locationAddress) {
+        Context context = new Context();
+        context.setVariable("cancelLink", frontUrl + "/reservation/annuler?token=" + cancelToken);
+        context.setVariable("volunteerFirstName", volunteerFirstName);
+        context.setVariable("studentFirstName", studentFirstName);
+        context.setVariable("level", level);
+        context.setVariable("subject", subject);
+        context.setVariable("date", date);
+        context.setVariable("locationName", locationName);
+        context.setVariable("locationAddress", locationAddress);
+        send(context, "email/volunteer-confirmation", to, "Nouveau cours réservé");
+    }
+
+    private void send(Context context, String template, String to, String emailSubject) {
         try {
-            Context context = new Context();
-            context.setVariable("link", frontUrl + "/reservation/confirmer?token=" + validationToken);
-            String html = templateEngine.process("email/validation", context);
+            String html = templateEngine.process(template, context);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
             helper.setTo(to);
             helper.setFrom(from);
-            helper.setSubject("Confirmez votre réservation de cours");
+            helper.setSubject(emailSubject);
             helper.setText(html, true);
             mailSender.send(message);
         } catch (MessagingException e) {
-            throw new IllegalStateException("Impossible d'envoyer l'email de validation", e);
+            throw new IllegalStateException("Impossible d'envoyer l'email " + template, e);
         }
     }
 }

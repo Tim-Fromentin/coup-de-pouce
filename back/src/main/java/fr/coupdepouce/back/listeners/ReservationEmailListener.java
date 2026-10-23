@@ -1,5 +1,6 @@
 package fr.coupdepouce.back.listeners;
 
+import fr.coupdepouce.back.events.ReservationConfirmedEvent;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.services.EmailService;
 import org.slf4j.Logger;
@@ -23,5 +24,27 @@ public class ReservationEmailListener {
     public void onReservationCreated(ReservationCreatedEvent event) {
         logger.info("Réservation créée : envoi de l'email de validation");
         emailService.sendValidationEmail(event.email(), event.validationToken());
+    }
+
+    @TransactionalEventListener
+    @Async
+    public void onReservationConfirmed(ReservationConfirmedEvent event){
+        emailService.sendParentConfirmationEmail(event.parentEmail(),
+            event.parentCancelToken(),
+            event.studentFirstName(),
+            event.level(),
+            event.subject(),
+            event.date(),
+            event.locationName(),
+            event.locationAddress());
+        emailService.sendVolunteerConfirmationEmail(event.volunteerEmail(),
+            event.volunteerCancelToken(),
+            event.volunteerFirstName(),
+            event.studentFirstName(),
+            event.level(),
+            event.subject(),
+            event.date(),
+            event.locationName(),
+            event.locationAddress());
     }
 }
