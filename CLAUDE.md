@@ -6,7 +6,7 @@ Le contexte complet (parcours élève, RGPD, décisions) est dans `docs/CONTEXTE
 ## Stack
 
 - `back/` : Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), PostgreSQL 17, Flyway, springdoc (spec OpenAPI) + Scalar (doc).
-- `front/` : Angular (à venir, issue #19). Ne pas supprimer ce dossier.
+- `front/` : Angular 22 (composants standalone, sans SSR), ESLint (angular-eslint) et Prettier. Commandes depuis `front/` : `npm start` (http://localhost:4200), `npm run lint`, `npm run format`.
 - Tests : JUnit 5, AssertJ, Testcontainers (Postgres dans Docker).
 
 ## Commandes
