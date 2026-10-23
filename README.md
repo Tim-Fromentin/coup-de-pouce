@@ -20,6 +20,7 @@ Prérequis : Java 25 et Docker Desktop démarré.
 | Service | Adresse |
 |---|---|
 | API | http://localhost:8081 |
+| Doc de l'API (Scalar, profil `dev`) | http://localhost:8081/scalar |
 | PostgreSQL | `localhost:5433` |
 | Mailpit (emails de dev) | http://localhost:8025 |
 

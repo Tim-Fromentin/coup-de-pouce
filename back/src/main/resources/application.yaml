@@ -30,3 +30,8 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+
+# Doc de l'API (/v3/api-docs et /scalar), désactivée par défaut : activée en profil dev
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
