@@ -35,3 +35,8 @@ spring:
 app:
   front-url: ${FRONT_URL:http://localhost:4200}
   mail-from: ${MAIL_FROM:no-reply@coupdepouce.local}
+
+# Doc de l'API (/v3/api-docs et /scalar), désactivée par défaut : activée en profil dev
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}

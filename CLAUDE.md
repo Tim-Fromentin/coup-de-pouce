@@ -5,7 +5,7 @@ Le contexte complet (parcours élève, RGPD, décisions) est dans `docs/CONTEXTE
 
 ## Stack
 
-- `back/` : Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), PostgreSQL 17, Flyway, springdoc (Swagger).
+- `back/` : Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), PostgreSQL 17, Flyway, springdoc (spec OpenAPI) + Scalar (doc).
 - `front/` : Angular (à venir, issue #19). Ne pas supprimer ce dossier.
 - Tests : JUnit 5, AssertJ, Testcontainers (Postgres dans Docker).
 
@@ -20,7 +20,7 @@ Toutes depuis `back/`, avec Docker Desktop démarré.
 | Lancer les tests | `.\mvnw.cmd test` |
 | Recharger le seed de dev | `docker compose down -v` puis `docker compose up -d` |
 
-- API : http://localhost:8081 (Swagger : `/swagger-ui.html`), Postgres : `localhost:5433`, Mailpit : http://localhost:8025.
+- API : http://localhost:8081 (doc Scalar : `/scalar`, spec : `/v3/api-docs`, en profil `dev` uniquement), Postgres : `localhost:5433`, Mailpit : http://localhost:8025.
 - Les secrets sont dans `back/.env` (copié depuis `.env.example`), jamais commité.
 
 ## Base de données
