@@ -1,0 +1,16 @@
+Nouveau cours réservé
+
+Bonjour [(${volunteerFirstName})],
+
+Un de vos créneaux vient d'être réservé. Merci pour votre engagement !
+
+Élève   : [(${studentFirstName})]
+Niveau  : [(${level})]
+Matière : [(${subject})]
+Date    : [(${date})]
+Lieu    : [(${locationName})], [(${locationAddress})]
+
+Si vous ne pouvez plus assurer ce cours, annulez-le : la famille sera prévenue par email.
+Annuler le cours : [(${cancelLink})]
+
+Gardez cet email : il contient votre lien d'annulation.

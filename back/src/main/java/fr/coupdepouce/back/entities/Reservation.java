@@ -116,6 +116,14 @@ public class Reservation {
         this.status = status;
     }
 
+    public void setParentCancelTokenHash(String parentCancelTokenHash) {
+        this.parentCancelTokenHash = parentCancelTokenHash;
+    }
+
+    public void setVolunteerCancelTokenHash(String volunteerCancelTokenHash) {
+        this.volunteerCancelTokenHash = volunteerCancelTokenHash;
+    }
+
     public void setConfirmedAt(Instant confirmedAt) {
         this.confirmedAt = confirmedAt;
     }

@@ -3,8 +3,11 @@ package fr.coupdepouce.back.services;
 
 import fr.coupdepouce.back.entities.Availability;
 import fr.coupdepouce.back.entities.Level;
+import fr.coupdepouce.back.entities.Location;
 import fr.coupdepouce.back.entities.Reservation;
 import fr.coupdepouce.back.entities.Subject;
+import fr.coupdepouce.back.events.ReservationConfirmedEvent;
+import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
 import fr.coupdepouce.back.exceptions.ExpiredException;
 import fr.coupdepouce.back.exceptions.NotFoundException;
@@ -12,6 +15,7 @@ import fr.coupdepouce.back.repositories.AvailabilityRepository;
 import fr.coupdepouce.back.repositories.LevelRepository;
 import fr.coupdepouce.back.repositories.ReservationRepository;
 import fr.coupdepouce.back.repositories.SubjectRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,14 +38,16 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final Clock clock;
     private final TokenService tokenService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService) {
+    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService, ApplicationEventPublisher applicationEventPublisher) {
         this.levelRepository = levelRepository;
         this.subjectRepository = subjectRepository;
         this.availabilityRepository = availabilityRepository;
         this.reservationRepository = reservationRepository;
         this.clock = clock;
         this.tokenService = tokenService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional(readOnly = false)
@@ -90,6 +99,7 @@ public class ReservationService {
         reservationRepository.expirePendingReservations(availability.get().getId(), now);
         try {
         reservationRepository.saveAndFlush(reservation);
+        applicationEventPublisher.publishEvent(new ReservationCreatedEvent(reservation.getEmail(), validationToken));
         } catch (DataIntegrityViolationException e){
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
@@ -98,6 +108,11 @@ public class ReservationService {
     @Transactional(readOnly = false, noRollbackFor = ExpiredException.class)
     public void confirmReservation(String token){
         String tokenHash = tokenService.hash(token);
+
+        String parentCancelToken = tokenService.createToken();
+        String  volunteerCancelToken = tokenService.createToken();
+        String parentCancelTokenHash = tokenService.hash(parentCancelToken);
+        String volunteerCancelTokenHash = tokenService.hash(volunteerCancelToken);
         Instant now = Instant.now(clock);
         Optional<Reservation> reservation = reservationRepository.findByValidationTokenHash(tokenHash);
         if (reservation.isEmpty()){
@@ -113,7 +128,29 @@ public class ReservationService {
             reservation.get().setStatus("EXPIRED");
             throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
         }
+
+        Availability availability = reservation.get().getAvailability();
+        String date = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy 'à' HH'h'mm", Locale.FRENCH)
+            .withZone(ZoneId.of("Europe/Paris"))
+            .format(availability.getStartAt());
+        Location location = availability.getLocation();
+        String locationAddress = location.getAddress() + ", " + location.getPostalCode() + " " + location.getCity();
+        reservation.get().setParentCancelTokenHash(parentCancelTokenHash);
+        reservation.get().setVolunteerCancelTokenHash(volunteerCancelTokenHash);
         reservation.get().setStatus("CONFIRMED");
         reservation.get().setConfirmedAt(now);
+        applicationEventPublisher.publishEvent(new ReservationConfirmedEvent(
+            reservation.get().getEmail(),
+            reservation.get().getFirstName(),
+            parentCancelToken,
+            availability.getVolunteer().getEmail(),
+            availability.getVolunteer().getFirstName(),
+            volunteerCancelToken,
+            reservation.get().getLevel().getName(),
+            reservation.get().getSubject().getName(),
+            date,
+            location.getName(),
+            locationAddress
+        ));
     }
 }

@@ -1,0 +1,15 @@
+Votre réservation est confirmée
+
+Bonjour,
+
+Le cours de [(${studentFirstName})] est bien réservé. Voici le récapitulatif :
+
+Niveau  : [(${level})]
+Matière : [(${subject})]
+Date    : [(${date})]
+Lieu    : [(${locationName})], [(${locationAddress})]
+
+Un empêchement ? Merci de prévenir en annulant le cours : le créneau sera proposé à une autre famille.
+Annuler le cours : [(${cancelLink})]
+
+Gardez cet email : il contient votre lien d'annulation.

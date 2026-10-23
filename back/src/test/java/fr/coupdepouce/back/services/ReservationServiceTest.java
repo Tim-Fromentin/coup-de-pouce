@@ -2,6 +2,8 @@ package fr.coupdepouce.back.services;
 
 import fr.coupdepouce.back.TestcontainersConfiguration;
 import fr.coupdepouce.back.entities.*;
+import fr.coupdepouce.back.events.ReservationConfirmedEvent;
+import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
 import fr.coupdepouce.back.exceptions.ExpiredException;
 import fr.coupdepouce.back.exceptions.NotFoundException;
@@ -9,7 +11,10 @@ import fr.coupdepouce.back.repositories.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
@@ -22,9 +27,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
+@RecordApplicationEvents
 @Import(TestcontainersConfiguration.class)
 @Transactional
 public class ReservationServiceTest {
+
+    @Autowired
+    ApplicationEvents applicationEvents;
 
     @Autowired
     LevelRepository levelRepository;
@@ -47,6 +56,9 @@ public class ReservationServiceTest {
     @Autowired
     VolunteerSkillRepository volunteerSkillRepository;
 
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
+
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
     private static final Clock ONE_SECOND_LATER = Clock.fixed(Instant.parse("2026-10-01T00:00:01Z"), ZoneOffset.UTC);
     private static final Clock ONE_HOUR_LATER_CLOCK = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
@@ -55,7 +67,7 @@ public class ReservationServiceTest {
     @Test
     public void reserveFreeSlotCreatesPendingReservation() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
 
 
         Level cp = levelRepository
@@ -89,13 +101,20 @@ public class ReservationServiceTest {
         assertThat(reservation.getStatus()).isEqualTo("PENDING");
         assertThat(reservation.getValidationExpiresAt()).isEqualTo(Instant.parse("2026-10-01T00:30:00Z"));
         assertThat(reservation.getValidationTokenHash()).hasSize(64);
+
+        List<ReservationCreatedEvent> createdEvents = applicationEvents.stream(ReservationCreatedEvent.class).toList();
+        assertThat(createdEvents).hasSize(1);
+        ReservationCreatedEvent createdEvent = createdEvents.get(0);
+        assertThat(createdEvent.email()).isEqualTo("leo@gmail.com");
+        assertThat(tokenService.hash(createdEvent.validationToken())).isEqualTo(reservation.getValidationTokenHash());
+
     }
 
 
     @Test
     public void secondReservationOnSameSlotIsRejected() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
 
 
         Level cp = levelRepository
@@ -142,8 +161,8 @@ public class ReservationServiceTest {
     @Test
     public void expiredPendingReservationFreesTheSlot() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
-        ReservationService oneHourLaterReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_HOUR_LATER_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService oneHourLaterReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_HOUR_LATER_CLOCK, tokenService, applicationEventPublisher);
 
 
         Level cp = levelRepository
@@ -191,7 +210,7 @@ public class ReservationServiceTest {
     public void confirmWithValidLinkConfirmsReservation() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -230,13 +249,19 @@ public class ReservationServiceTest {
 
         assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
         assertThat(reservation.getConfirmedAt()).isEqualTo(FIXED_CLOCK.instant());
+
+        List<ReservationConfirmedEvent> confirmedEvents = applicationEvents.stream(ReservationConfirmedEvent.class).toList();
+        assertThat(confirmedEvents).hasSize(1);
+        ReservationConfirmedEvent confirmedEvent = confirmedEvents.get(0);
+        assertThat(tokenService.hash(confirmedEvent.parentCancelToken())).isEqualTo(reservation.getParentCancelTokenHash());
+        assertThat(tokenService.hash(confirmedEvent.volunteerCancelToken())).isEqualTo(reservation.getVolunteerCancelTokenHash());
     }
 
     @Test
     public void confirmWithUnknownLinkIsRejected() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -280,8 +305,8 @@ public class ReservationServiceTest {
     public void confirmTwiceKeepsTheFirstConfirmation() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
-        ReservationService secondReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_SECOND_LATER, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService secondReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_SECOND_LATER, tokenService, applicationEventPublisher);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -327,7 +352,7 @@ public class ReservationServiceTest {
     @Test
     public void confirmCancelledReservationIsRejected() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmez votre réservation</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: Arial, Helvetica, sans-serif; color: #18181b;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f5; padding: 32px 16px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                   style="max-width: 560px; background-color: #ffffff; border-radius: 12px; padding: 32px;">
+                <tr>
+                    <td style="font-size: 22px; font-weight: bold; padding-bottom: 16px;">
+                        Confirmez votre réservation
+                    </td>
+                </tr>
+                <tr>
+                    <td style="font-size: 16px; line-height: 24px; padding-bottom: 24px;">
+                        Bonjour,<br><br>
+                        Vous venez de réserver un cours. Pour le confirmer, cliquez sur le bouton ci-dessous.
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" style="padding-bottom: 24px;">
+                        <a th:href="${link}" href="#"
+                           style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: bold; padding: 14px 28px; border-radius: 8px;">
+                            Confirmer ma réservation
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="font-size: 14px; line-height: 22px; color: #52525b; padding-bottom: 16px;">
+                        Ce lien est valable <strong>30 minutes</strong>. Passé ce délai, le créneau sera libéré
+                        et vous devrez refaire votre réservation.
+                    </td>
+                </tr>
+                <tr>
+                    <td style="font-size: 14px; line-height: 22px; color: #52525b; padding-bottom: 16px;">
+                        Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+                        <a th:href="${link}" th:text="${link}" href="#" style="color: #2563eb; word-break: break-all;">lien</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="font-size: 13px; line-height: 20px; color: #a1a1aa; border-top: 1px solid #e4e4e7; padding-top: 16px;">
+                        Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email :
+                        aucune réservation ne sera confirmée.
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
