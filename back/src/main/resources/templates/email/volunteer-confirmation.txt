@@ -1,16 +1,20 @@
-Nouveau cours réservé
+Un élève a réservé votre créneau
 
 Bonjour [(${volunteerFirstName})],
 
-Un de vos créneaux vient d'être réservé. Merci pour votre engagement !
+Merci pour votre engagement ! Voici le détail du cours :
 
 Élève   : [(${studentFirstName})]
-Niveau  : [(${level})]
+Classe  : [(${level})]
 Matière : [(${subject})]
-Date    : [(${date})]
-Lieu    : [(${locationName})], [(${locationAddress})]
+Quand   : [(${date})]
+Où      : [(${locationName})], [(${locationAddress})]
 
-Si vous ne pouvez plus assurer ce cours, annulez-le : la famille sera prévenue par email.
-Annuler le cours : [(${cancelLink})]
+Pour protéger la famille, ses coordonnées ne vous sont pas transmises.
 
-Gardez cet email : il contient votre lien d'annulation.
+Vous ne pouvez plus venir ? Prévenez la famille en annulant : le créneau ne sera plus proposé.
+Je ne peux plus venir : [(${cancelLink})]
+
+--
+Coup de pouce - Soutien scolaire gratuit avec des bénévoles.
+Vous recevez cet email car vous êtes inscrit comme bénévole.

@@ -2,9 +2,13 @@ Confirmez votre réservation
 
 Bonjour,
 
-Vous venez de réserver un cours. Pour le confirmer, ouvrez ce lien :
+Un cours de soutien scolaire a été demandé avec cette adresse email. Pour le réserver, il vous reste à confirmer en ouvrant ce lien :
 [(${link})]
 
-Ce lien est valable 30 minutes. Passé ce délai, le créneau sera libéré et vous devrez refaire votre réservation.
+Ce lien est valable 30 minutes. Passé ce délai, le créneau sera proposé à d'autres familles.
 
-Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email : aucune réservation ne sera confirmée.
+Vous n'êtes pas à l'origine de cette demande ? Ignorez cet email : rien ne sera réservé.
+
+--
+Coup de pouce - Soutien scolaire gratuit avec des bénévoles.
+Cet email est envoyé automatiquement, merci de ne pas y répondre.
