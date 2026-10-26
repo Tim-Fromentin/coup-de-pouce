@@ -5,47 +5,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Confirmez votre réservation</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: Arial, Helvetica, sans-serif; color: #18181b;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f5; padding: 32px 16px;">
+<body style="margin: 0; padding: 0; background-color: #f4f6fa; font-family: Arial, Helvetica, sans-serif; color: #14213d;">
+<div style="display: none; max-height: 0; overflow: hidden;">Plus qu'un clic. Le lien est valable 30 minutes.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6fa; padding: 24px 12px;">
     <tr>
         <td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                   style="max-width: 560px; background-color: #ffffff; border-radius: 12px; padding: 32px;">
+                   style="max-width: 600px; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
                 <tr>
-                    <td style="font-size: 22px; font-weight: bold; padding-bottom: 16px;">
-                        Confirmez votre réservation
+                    <td style="background-color: #14213d; padding: 18px 32px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td width="30" height="30" align="center"
+                                    style="background-color: #ffc93c; color: #14213d; border-radius: 8px; font-size: 17px; font-weight: bold;">C</td>
+                                <td style="padding-left: 10px; color: #ffffff; font-size: 18px; font-weight: bold;">Coup de pouce</td>
+                            </tr>
+                        </table>
                     </td>
                 </tr>
                 <tr>
-                    <td style="font-size: 16px; line-height: 24px; padding-bottom: 24px;">
-                        Bonjour,<br><br>
-                        Vous venez de réserver un cours. Pour le confirmer, cliquez sur le bouton ci-dessous.
+                    <td style="padding: 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size: 16px; line-height: 24px;">
+                            <tr>
+                                <td style="font-size: 26px; line-height: 32px; font-weight: bold; padding-bottom: 18px;">
+                                    Confirmez votre réservation
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-bottom: 18px;">
+                                    Bonjour,<br><br>
+                                    Un cours de soutien scolaire a été demandé avec cette adresse email.
+                                    Pour le réserver, il vous reste à confirmer.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="center" style="padding: 6px 0 24px;">
+                                    <a th:href="${link}" href="#"
+                                       style="display: inline-block; background-color: #14213d; color: #ffffff; text-decoration: none; font-size: 17px; font-weight: bold; padding: 15px 32px; border-radius: 10px;">
+                                        Confirmer la réservation
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color: #fff4cf; border-radius: 10px; padding: 12px 16px; font-size: 15px; line-height: 22px;">
+                                    Ce lien est valable <strong>30 minutes</strong>. Passé ce délai, le créneau sera proposé à d'autres familles.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-top: 18px; font-size: 14px; line-height: 21px; color: #4c566e;">
+                                    Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :<br>
+                                    <a th:href="${link}" th:text="${link}" href="#" style="color: #14213d; word-break: break-all;">lien</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-top: 18px; font-size: 14px; line-height: 21px; color: #4c566e;">
+                                    Vous n'êtes pas à l'origine de cette demande ? Ignorez cet email : rien ne sera réservé.
+                                </td>
+                            </tr>
+                        </table>
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" style="padding-bottom: 24px;">
-                        <a th:href="${link}" href="#"
-                           style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: bold; padding: 14px 28px; border-radius: 8px;">
-                            Confirmer ma réservation
-                        </a>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="font-size: 14px; line-height: 22px; color: #52525b; padding-bottom: 16px;">
-                        Ce lien est valable <strong>30 minutes</strong>. Passé ce délai, le créneau sera libéré
-                        et vous devrez refaire votre réservation.
-                    </td>
-                </tr>
-                <tr>
-                    <td style="font-size: 14px; line-height: 22px; color: #52525b; padding-bottom: 16px;">
-                        Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
-                        <a th:href="${link}" th:text="${link}" href="#" style="color: #2563eb; word-break: break-all;">lien</a>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="font-size: 13px; line-height: 20px; color: #a1a1aa; border-top: 1px solid #e4e4e7; padding-top: 16px;">
-                        Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email :
-                        aucune réservation ne sera confirmée.
+                    <td style="border-top: 1px solid #e3e6ee; padding: 20px 32px; font-size: 13px; line-height: 20px; color: #4c566e;">
+                        Soutien scolaire gratuit avec des bénévoles.<br>
+                        Cet email est envoyé automatiquement, merci de ne pas y répondre.
                     </td>
                 </tr>
             </table>
