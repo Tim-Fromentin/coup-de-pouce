@@ -1,41 +1,14 @@
 <!-- Page provisoire qui montre le thème : elle sera remplacée par le layout et les pages (#23) -->
 <main class="min-h-screen bg-base-200 px-4 py-12">
   <div class="mx-auto max-w-xl space-y-6">
-    <h1 class="text-3xl font-bold text-base-content">Coup de pouce</h1>
-    <p class="text-base-content/70">
-      Des cours particuliers gratuits, donnés par des bénévoles près de chez vous.
-    </p>
-
-    <ul class="steps w-full">
-      <li class="step step-primary">Niveau</li>
-      <li class="step step-primary">Matière</li>
-      <li class="step">Créneau</li>
-      <li class="step">Infos</li>
-    </ul>
-
-    <div class="card bg-base-100 shadow-sm">
-      <div class="card-body">
-        <h2 class="card-title">Réserver un cours</h2>
-        <label class="floating-label">
-          <span>Prénom de l'enfant</span>
-          <input type="text" class="input w-full" placeholder="Prénom de l'enfant" />
-        </label>
-        <div class="card-actions justify-end">
-          <button type="button" class="btn btn-ghost">Retour</button>
-          <button type="button" class="btn btn-primary">Continuer</button>
-        </div>
+    @if (errorMessage()) {
+      <div role="alert" class="alert alert-error">
+        <span>{{ errorMessage() }}</span>
       </div>
-    </div>
-
-    <div role="alert" class="alert alert-info">
-      <span>Un email de confirmation vous sera envoyé.</span>
-    </div>
-
-    <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn btn-secondary">Secondaire</button>
-      <button type="button" class="btn btn-accent">Accent</button>
-      <button type="button" class="btn btn-outline btn-error">Annuler</button>
-    </div>
+    }
+    @for (level of levels(); track level.id) {
+      <p>{{ level.name }}</p>
+    }
   </div>
 </main>
 
