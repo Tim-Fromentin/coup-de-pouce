@@ -16,5 +16,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
         "where r.status = 'PENDING' and r.validationExpiresAt <= :now and r.availability.id = :availabilityId")
     int expirePendingReservations(@Param("availabilityId") UUID availabilityId, @Param("now") Instant now);
 
+    @Modifying(clearAutomatically = true)
+    @Query("update Reservation r set r.status = 'EXPIRED' " +
+        "where r.status = 'PENDING' and r.validationExpiresAt <= :now")
+    int expireAllPendingReservations(@Param("now") Instant now);
+
     Optional<Reservation> findByValidationTokenHash(String tokenHash);
 }
