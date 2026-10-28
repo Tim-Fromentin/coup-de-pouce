@@ -17,4 +17,9 @@ public class ReservationJobs {
     public void expirePendingReservations() {
         reservationCleanupService.expireAllPendingReservations();
     }
+
+    @Scheduled(cron = "${app.jobs.reservation-purge-cron}", zone = "Europe/Paris")
+    public void purgeOldReservations() {
+        reservationCleanupService.purgeOldReservations();
+    }
 }

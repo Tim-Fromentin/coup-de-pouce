@@ -37,6 +37,8 @@ app:
   mail-from: ${MAIL_FROM:no-reply@coupdepouce.local}
   jobs:
     pending-reservation-expiration-delay: PT5M
+    # Tous les jours à 3h00 (secondes minutes heures jour mois jour-de-la-semaine)
+    reservation-purge-cron: "0 0 3 * * *"
   # Durée de conservation des réservations après la date du cours (RGPD)
   retention:
     reservation-months: 3
