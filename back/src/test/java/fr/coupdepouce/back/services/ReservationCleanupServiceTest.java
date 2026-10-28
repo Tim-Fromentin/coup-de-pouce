@@ -26,6 +26,7 @@ public class ReservationCleanupServiceTest {
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final Clock FIXED_CLOCK = Clock.fixed(
         ZonedDateTime.of(2026, 10, 15, 12, 0, 0, 0, PARIS).toInstant(), PARIS);
+    private static final Instant NOW = FIXED_CLOCK.instant();
     private static final Instant PURGE_CUTOFF = ZonedDateTime.of(2026, 7, 15, 12, 0, 0, 0, PARIS).toInstant();
 
     @Autowired
@@ -64,8 +65,8 @@ public class ReservationCleanupServiceTest {
             john,
             mediatheque
         ));
-        Reservation oldReservation = reservationRepository.save(reservationOn(oldCourse, "Léo", "leo@gmail.com"));
-        Reservation recentReservation = reservationRepository.save(reservationOn(recentCourse, "Inès", "ines@gmail.com"));
+        Reservation oldReservation = reservationRepository.save(reservationOn(oldCourse, "Léo", "leo@gmail.com", oldCourse.getStartAt().minus(7, ChronoUnit.DAYS)));
+        Reservation recentReservation = reservationRepository.save(reservationOn(recentCourse, "Inès", "ines@gmail.com", recentCourse.getStartAt().minus(7, ChronoUnit.DAYS)));
 
         int deletedCount = reservationCleanupService.purgeOldReservations();
 
@@ -74,7 +75,39 @@ public class ReservationCleanupServiceTest {
         assertThat(reservationRepository.findById(recentReservation.getId())).isPresent();
     }
 
-    private Reservation reservationOn(Availability availability, String firstName, String email) {
+    @Test
+    public void expireMarksOnlyReservationsWithOverdueLinkAsExpired() {
+        ReservationCleanupService reservationCleanupService = new ReservationCleanupService(FIXED_CLOCK, reservationRepository, 3);
+
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability firstCourse = availabilityRepository.save(new Availability(
+            NOW.plus(7, ChronoUnit.DAYS),
+            NOW.plus(7, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS),
+            john,
+            mediatheque
+        ));
+        Availability secondCourse = availabilityRepository.save(new Availability(
+            NOW.plus(8, ChronoUnit.DAYS),
+            NOW.plus(8, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS),
+            john,
+            mediatheque
+        ));
+        Reservation overdueReservation = reservationRepository.save(
+            reservationOn(firstCourse, "Léo", "leo@gmail.com", NOW.minus(1, ChronoUnit.MINUTES)));
+        Reservation validReservation = reservationRepository.save(
+            reservationOn(secondCourse, "Inès", "ines@gmail.com", NOW.plus(1, ChronoUnit.MINUTES)));
+
+        int expiredCount = reservationCleanupService.expireAllPendingReservations();
+
+        assertThat(expiredCount).isEqualTo(1);
+        assertThat(reservationRepository.findById(overdueReservation.getId()).orElseThrow().getStatus())
+            .isEqualTo("EXPIRED");
+        assertThat(reservationRepository.findById(validReservation.getId()).orElseThrow().getStatus())
+            .isEqualTo("PENDING");
+    }
+
+    private Reservation reservationOn(Availability availability, String firstName, String email, Instant validationExpiresAt) {
         Level cp = levelRepository
             .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
             .orElseThrow();
@@ -86,9 +119,9 @@ public class ReservationCleanupServiceTest {
         return new Reservation(true,
             firstName,
             email,
-            availability.getStartAt().minus(7, ChronoUnit.DAYS),
+            validationExpiresAt.minus(30, ChronoUnit.MINUTES),
             "validation-" + firstName,
-            availability.getStartAt().minus(7, ChronoUnit.DAYS).plus(30, ChronoUnit.MINUTES),
+            validationExpiresAt,
             "parent-cancel-" + firstName,
             "volunteer-cancel-" + firstName,
             availability,
