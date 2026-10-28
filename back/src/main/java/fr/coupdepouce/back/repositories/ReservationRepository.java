@@ -21,5 +21,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
         "where r.status = 'PENDING' and r.validationExpiresAt <= :now")
     int expireAllPendingReservations(@Param("now") Instant now);
 
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Reservation r " +
+        "where r.availability.id in (select a.id from Availability a where a.startAt < :cutoff)")
+    int deleteReservationsWithCourseBefore(@Param("cutoff") Instant cutoff);
+
     Optional<Reservation> findByValidationTokenHash(String tokenHash);
 }
