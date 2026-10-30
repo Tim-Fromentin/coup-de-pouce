@@ -14,6 +14,8 @@ describe('Layout', () => {
         provideRouter([
           { path: '', component: EmptyScreen },
           { path: 'reserver/niveau', component: EmptyScreen },
+          { path: 'reservation/confirmer', component: EmptyScreen },
+          { path: 'reservation/annuler', component: EmptyScreen },
         ]),
       ],
     }).compileComponents();
@@ -26,10 +28,14 @@ describe('Layout', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('cache le bouton retour sur l’accueil', async () => {
-    const page = await renderAt('/');
+  it("cache le bouton retour sur l'accueil et les liens reçus par email", async () => {
+    const home = await renderAt('/');
+    const confirmEmail = await renderAt('/reservation/confirmer?token=abcd');
+    const cancelEmail = await renderAt('/reservation/annuler?token=abcd');
 
-    expect(page.querySelector('button[aria-label="Retour"]')).toBeNull();
+    expect(home.querySelector('button[aria-label="Retour"]')).toBeNull();
+    expect(confirmEmail.querySelector('button[aria-label="Retour"]')).toBeNull();
+    expect(cancelEmail.querySelector('button[aria-label="Retour"]')).toBeNull();
   });
 
   it('affiche le bouton retour sur une étape du parcours', async () => {
