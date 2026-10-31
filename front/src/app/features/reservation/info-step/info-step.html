@@ -1,9 +1,11 @@
 <app-reservation-steps [current]="4" />
 
-<h1 class="mt-6 text-3xl font-extrabold tracking-tight">Informations sur l'élève</h1>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
+  Informations sur l'élève
+</h1>
 
-<app-bottom-actions>
-  <a class="btn btn-primary btn-lg btn-block" routerLink="/reserver/recapitulatif"
+<app-bottom-actions [withBackButton]="true">
+  <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/recapitulatif"
     >Voir le récapitulatif</a
   >
 </app-bottom-actions>
