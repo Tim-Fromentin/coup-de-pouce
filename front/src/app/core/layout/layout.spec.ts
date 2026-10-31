@@ -14,6 +14,7 @@ describe('Layout', () => {
         provideRouter([
           { path: '', component: EmptyScreen },
           { path: 'reserver/niveau', component: EmptyScreen },
+          { path: 'reserver/matiere', component: EmptyScreen },
           { path: 'reservation/confirmer', component: EmptyScreen },
           { path: 'reservation/annuler', component: EmptyScreen },
         ]),
@@ -42,5 +43,20 @@ describe('Layout', () => {
     const page = await renderAt('/reserver/niveau');
 
     expect(page.querySelector('button[aria-label="Retour"]')).not.toBeNull();
+  });
+
+  it('nomme les étapes dans l’en-tête et indique l’étape en cours', async () => {
+    const page = await renderAt('/reserver/matiere');
+
+    const current = page.querySelector(
+      'ol[aria-label="Étapes de la réservation"] [aria-current="step"]',
+    );
+    expect(current?.textContent).toContain('Matière');
+  });
+
+  it('n’affiche pas les étapes en dehors du parcours', async () => {
+    const page = await renderAt('/');
+
+    expect(page.querySelector('ol[aria-label="Étapes de la réservation"]')).toBeNull();
   });
 });

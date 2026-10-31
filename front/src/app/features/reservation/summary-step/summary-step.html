@@ -1,9 +1,11 @@
 <app-reservation-steps [current]="5" />
 
-<h1 class="mt-6 text-3xl font-extrabold tracking-tight">Récapitulatif</h1>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Récapitulatif</h1>
 
-<app-bottom-actions>
-  <a class="btn btn-primary btn-lg btn-block" routerLink="/reserver/verifiez-vos-emails"
+<app-bottom-actions [withBackButton]="true">
+  <a
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    routerLink="/reserver/verifiez-vos-emails"
     >Réserver ce cours</a
   >
 </app-bottom-actions>
