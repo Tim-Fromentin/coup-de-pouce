@@ -1,0 +1,11 @@
+<div class="flex flex-col gap-2">
+  <p class="text-sm text-base-content/70">Étape {{ current() }} sur {{ total() }}</p>
+  <div class="grid grid-flow-col gap-1.5" aria-hidden="true">
+    @for (step of steps(); track step) {
+      <span
+        class="h-1.5 rounded-full"
+        [class]="step <= current() ? 'bg-primary' : 'bg-base-300'"
+      ></span>
+    }
+  </div>
+</div>
