@@ -1,10 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Home } from './home';
 
 describe('Home', () => {
-  let component: Home;
-  let fixture: ComponentFixture<Home>;
+  let page: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -12,12 +11,19 @@ describe('Home', () => {
       providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Home);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
+    page = fixture.nativeElement as HTMLElement;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('mène au choix du niveau avec le bouton principal', () => {
+    const button = page.querySelector('a[href="/reserver/niveau"]');
+
+    expect(button?.textContent).toContain('Réserver un cours');
+  });
+
+  it('donne accès aux pages légales', () => {
+    expect(page.querySelector('a[href="/mentions-legales"]')).not.toBeNull();
+    expect(page.querySelector('a[href="/donnees-personnelles"]')).not.toBeNull();
   });
 });
