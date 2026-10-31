@@ -33,7 +33,10 @@
     </a>
   </header>
 
-  <main class="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 py-6">
+  <!-- L'écran affiché prend toute la hauteur restante, pour que son bouton principal se colle en bas -->
+  <main
+    class="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pt-6 pb-4 [&>:not(router-outlet)]:flex [&>:not(router-outlet)]:flex-1 [&>:not(router-outlet)]:flex-col"
+  >
     <router-outlet />
   </main>
 </div>

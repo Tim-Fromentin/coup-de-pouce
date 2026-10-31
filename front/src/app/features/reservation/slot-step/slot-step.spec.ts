@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { SlotStep } from './slot-step';
 
 describe('SlotStep', () => {
@@ -8,6 +9,7 @@ describe('SlotStep', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SlotStep],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SlotStep);

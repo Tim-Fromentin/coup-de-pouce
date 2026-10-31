@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { LevelStep } from './level-step';
 
 describe('LevelStep', () => {
@@ -8,6 +9,7 @@ describe('LevelStep', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LevelStep],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LevelStep);
