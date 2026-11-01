@@ -49,11 +49,17 @@ export class ReservationDraftService {
   });
 
   selectLevel(level: Choice): void {
-    this.save({ ...this.draft(), level });
+    if (this.draft().level?.id === level.id) {
+      return;
+    }
+    this.save({ ...this.draft(), level, subject: null, slot: null });
   }
 
   selectSubject(subject: Choice): void {
-    this.save({ ...this.draft(), subject });
+    if (this.draft().subject?.id === subject.id) {
+      return;
+    }
+    this.save({ ...this.draft(), subject, slot: null });
   }
 
   selectSlot(slot: Slot): void {
