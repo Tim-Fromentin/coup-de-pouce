@@ -1,0 +1,98 @@
+import { computed, Injectable, signal } from '@angular/core';
+
+const STORAGE_KEY = 'coup-de-pouce.reservation-draft';
+
+export interface Choice {
+  id: string;
+  name: string;
+}
+
+export interface SlotLocation {
+  name: string;
+  address: string;
+  postalCode: string;
+  city: string;
+}
+
+export interface Slot {
+  location: SlotLocation;
+  startAt: string;
+  endAt: string;
+}
+
+export interface ReservationDraft {
+  level: Choice | null;
+  subject: Choice | null;
+  slot: Slot | null;
+  isAdult: boolean | null;
+}
+
+const EMPTY_DRAFT: ReservationDraft = {
+  level: null,
+  subject: null,
+  slot: null,
+  isAdult: null,
+};
+
+@Injectable({ providedIn: 'root' })
+export class ReservationDraftService {
+  private readonly draft = signal<ReservationDraft>(loadDraft());
+
+  readonly level = computed(() => this.draft().level);
+  readonly subject = computed(() => this.draft().subject);
+  readonly slot = computed(() => this.draft().slot);
+  readonly isAdult = computed(() => this.draft().isAdult);
+
+  readonly reachableStepIndex = computed(() => {
+    const { level, subject, slot, isAdult } = this.draft();
+    if (!level) return 0;
+    if (!subject) return 1;
+    if (!slot) return 2;
+    if (isAdult === null) return 3;
+    return 4;
+  });
+
+  selectLevel(level: Choice): void {
+    if (this.draft().level?.id === level.id) {
+      return;
+    }
+    this.save({ ...this.draft(), level, subject: null, slot: null });
+  }
+
+  selectSubject(subject: Choice): void {
+    if (this.draft().subject?.id === subject.id) {
+      return;
+    }
+    this.save({ ...this.draft(), subject, slot: null });
+  }
+
+  selectSlot(slot: Slot): void {
+    this.save({ ...this.draft(), slot });
+  }
+
+  selectIsAdult(isAdult: boolean): void {
+    this.save({ ...this.draft(), isAdult });
+  }
+
+  clear(): void {
+    this.save(EMPTY_DRAFT);
+  }
+
+  private save(draft: ReservationDraft): void {
+    this.draft.set(draft);
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      // Stockage indisponible (navigation privée, quota) : le parcours marche quand même, sans survivre au rechargement
+    }
+  }
+}
+
+function loadDraft(): ReservationDraft {
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    return saved ? { ...EMPTY_DRAFT, ...JSON.parse(saved) } : EMPTY_DRAFT;
+  } catch {
+    return EMPTY_DRAFT;
+  }
+}

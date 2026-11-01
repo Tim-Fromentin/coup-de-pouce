@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { reservationStepGuard } from './features/reservation/reservation-step.guard';
 
 export const routes: Routes = [
   {
@@ -9,30 +10,35 @@ export const routes: Routes = [
   {
     path: 'reserver/niveau',
     title: 'Choisir le niveau · Coup de pouce',
+    canActivate: [reservationStepGuard],
     loadComponent: () =>
       import('./features/reservation/level-step/level-step').then((m) => m.LevelStep),
   },
   {
     path: 'reserver/matiere',
     title: 'Choisir la matière · Coup de pouce',
+    canActivate: [reservationStepGuard],
     loadComponent: () =>
       import('./features/reservation/subject-step/subject-step').then((m) => m.SubjectStep),
   },
   {
     path: 'reserver/creneau',
     title: 'Choisir le créneau · Coup de pouce',
+    canActivate: [reservationStepGuard],
     loadComponent: () =>
       import('./features/reservation/slot-step/slot-step').then((m) => m.SlotStep),
   },
   {
     path: 'reserver/infos',
     title: "Informations sur l'élève · Coup de pouce",
+    canActivate: [reservationStepGuard],
     loadComponent: () =>
       import('./features/reservation/info-step/info-step').then((m) => m.InfoStep),
   },
   {
     path: 'reserver/recapitulatif',
     title: 'Récapitulatif · Coup de pouce',
+    canActivate: [reservationStepGuard],
     loadComponent: () =>
       import('./features/reservation/summary-step/summary-step').then((m) => m.SummaryStep),
   },
