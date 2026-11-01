@@ -17,7 +17,7 @@ public class LevelService {
     }
     @Transactional(readOnly = true)
     public List<LevelDto> getAllLevels(){
-        return levelRepository.findAllByOrderByDisplayOrderAsc()
+        return levelRepository.findLevelsWithActiveVolunteer()
             .stream()
             .map(LevelMapper::mapToDto)
             .toList();

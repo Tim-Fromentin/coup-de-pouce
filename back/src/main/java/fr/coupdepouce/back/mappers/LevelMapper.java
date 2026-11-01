@@ -7,7 +7,8 @@ public class LevelMapper {
     public static LevelDto mapToDto (Level level){
         return new LevelDto(
             level.getId(),
-            level.getName()
+            level.getName(),
+            level.getCycle()
         );
     }
 }
