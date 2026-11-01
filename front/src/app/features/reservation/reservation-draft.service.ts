@@ -43,9 +43,13 @@ export class ReservationDraftService {
   readonly slot = computed(() => this.draft().slot);
   readonly isAdult = computed(() => this.draft().isAdult);
 
-  readonly isComplete = computed(() => {
-    const { level, subject, slot } = this.draft();
-    return level !== null && subject !== null && slot !== null;
+  readonly reachableStepIndex = computed(() => {
+    const { level, subject, slot, isAdult } = this.draft();
+    if (!level) return 0;
+    if (!subject) return 1;
+    if (!slot) return 2;
+    if (isAdult === null) return 3;
+    return 4;
   });
 
   selectLevel(level: Choice): void {
