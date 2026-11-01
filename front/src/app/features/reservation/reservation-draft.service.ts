@@ -1,5 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 
+const STORAGE_KEY = 'coup-de-pouce.reservation-draft';
+
 export interface Choice {
   id: string;
   name: string;
@@ -34,7 +36,7 @@ const EMPTY_DRAFT: ReservationDraft = {
 
 @Injectable({ providedIn: 'root' })
 export class ReservationDraftService {
-  private readonly draft = signal<ReservationDraft>(EMPTY_DRAFT);
+  private readonly draft = signal<ReservationDraft>(loadDraft());
 
   readonly level = computed(() => this.draft().level);
   readonly subject = computed(() => this.draft().subject);
@@ -47,22 +49,40 @@ export class ReservationDraftService {
   });
 
   selectLevel(level: Choice): void {
-    this.draft.update((draft) => ({ ...draft, level }));
+    this.save({ ...this.draft(), level });
   }
 
   selectSubject(subject: Choice): void {
-    this.draft.update((draft) => ({ ...draft, subject }));
+    this.save({ ...this.draft(), subject });
   }
 
   selectSlot(slot: Slot): void {
-    this.draft.update((draft) => ({ ...draft, slot }));
+    this.save({ ...this.draft(), slot });
   }
 
   selectIsAdult(isAdult: boolean): void {
-    this.draft.update((draft) => ({ ...draft, isAdult }));
+    this.save({ ...this.draft(), isAdult });
   }
 
   clear(): void {
-    this.draft.set(EMPTY_DRAFT);
+    this.save(EMPTY_DRAFT);
+  }
+
+  private save(draft: ReservationDraft): void {
+    this.draft.set(draft);
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      // Stockage indisponible (navigation privée, quota) : le parcours marche quand même, sans survivre au rechargement
+    }
+  }
+}
+
+function loadDraft(): ReservationDraft {
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    return saved ? { ...EMPTY_DRAFT, ...JSON.parse(saved) } : EMPTY_DRAFT;
+  } catch {
+    return EMPTY_DRAFT;
   }
 }
