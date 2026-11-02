@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -94,6 +95,59 @@ public class AvailabilityServiceTest {
             .extracting(SlotDto::startAt)
             .contains(firstAvailability.getStartAt(), secondAvailability.getStartAt())
             .doesNotContain(thirdAvailability.getStartAt());
+    }
+
+    @Test
+    public void returnsTheLocationIdOfEachSlot() {
+        AvailabilityService availabilityService = new AvailabilityService(
+            availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+        Location library = locationRepository.save(new Location("bibliothèque", "1 place de la mairie", "41000", "Blois", true));
+        Location townHall = locationRepository.save(new Location("mairie", "2 place de la mairie", "41000", "Blois", true));
+
+        Availability mediathequeAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 20, 10, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 20, 11, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Availability libraryAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 20, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 20, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            library
+        ));
+
+        availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 10, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 21, 11, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            townHall
+        ));
+
+        List<SlotDto> result = availabilityService.getFreeSlots(
+            cp.getId(),
+            math.getId(),
+            LocalDate.of(2026, 10, 20),
+            LocalDate.of(2026, 10, 20));
+
+        assertThat(result)
+            .extracting(SlotDto::startAt, slot -> slot.location().id())
+            .containsExactlyInAnyOrder(
+                tuple(mediathequeAvailability.getStartAt(), mediatheque.getId()),
+                tuple(libraryAvailability.getStartAt(), library.getId()));
     }
 
 }
