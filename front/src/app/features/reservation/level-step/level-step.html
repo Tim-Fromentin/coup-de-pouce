@@ -1,9 +1,62 @@
 <app-reservation-steps [current]="1" />
 
-<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Choisir le niveau</h1>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
+  En quelle classe est l'élève ?
+</h1>
+
+@if (isLoading()) {
+  <app-loading-indicator label="Chargement des classes…" />
+} @else if (errorMessage()) {
+  <div role="alert" class="mt-6 alert alert-error">
+    <span>{{ errorMessage() }}</span>
+  </div>
+} @else if (levelsByCycle().length === 0) {
+  <p class="mt-6 text-base-content/80">
+    Aucun cours n'est proposé pour le moment. Revenez dans quelques jours.
+  </p>
+} @else {
+  <div class="mt-6 grid gap-5 lg:grid-cols-3 lg:gap-4">
+    @for (group of levelsByCycle(); track group.title) {
+      <section
+        class="flex flex-col gap-2.5 lg:rounded-2xl lg:border lg:border-base-300 lg:p-4"
+        [attr.aria-labelledby]="'cycle-' + $index"
+      >
+        <h2 [id]="'cycle-' + $index" class="text-sm font-bold text-base-content/70">
+          {{ group.title }}
+        </h2>
+        <div class="flex flex-wrap gap-2">
+          @for (level of group.levels; track level.id) {
+            <button
+              type="button"
+              class="btn min-h-11 min-w-14 rounded-full px-4 text-base font-normal"
+              [class]="
+                reservation.level()?.id === level.id
+                  ? 'border-2 border-base-content bg-secondary/40'
+                  : 'border-base-300 bg-base-100'
+              "
+              [attr.aria-pressed]="reservation.level()?.id === level.id"
+              (click)="selectLevel(level)"
+            >
+              {{ level.name }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}
+
+@if (showSelectionError()) {
+  <p role="alert" class="mt-4 text-sm text-error">Choisissez une classe pour continuer.</p>
+}
 
 <app-bottom-actions [withBackButton]="true">
-  <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/matiere"
-    >Continuer</a
+  <button
+    type="button"
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    [class.opacity-60]="!reservation.level()"
+    (click)="continue()"
   >
+    Continuer
+  </button>
 </app-bottom-actions>
