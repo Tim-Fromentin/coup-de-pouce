@@ -12,7 +12,8 @@ public class AvailabilityMapper {
             location.getName(),
             location.getAddress(),
             location.getPostalCode(),
-            location.getCity()
+            location.getCity(),
+            location.getId()
         );
         return new SlotDto(
             newLocation,
