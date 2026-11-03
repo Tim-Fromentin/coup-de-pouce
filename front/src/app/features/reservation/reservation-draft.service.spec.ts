@@ -9,6 +9,7 @@ const SLOT: Slot = {
   startAt: '2026-11-04T13:00:00Z',
   endAt: '2026-11-04T14:00:00Z',
   location: {
+    id: '00000000-0000-0000-0003-000000000001',
     name: 'Médiathèque',
     address: '1 place Gambetta',
     postalCode: '45000',
