@@ -8,6 +8,7 @@ export interface Choice {
 }
 
 export interface SlotLocation {
+  id: string;
   name: string;
   address: string;
   postalCode: string;
