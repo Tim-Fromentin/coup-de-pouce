@@ -1,9 +1,53 @@
 <app-reservation-steps [current]="2" />
 
-<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Choisir la matière</h1>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Quelle matière ?</h1>
+
+@if (isLoading()) {
+  <app-loading-indicator label="Chargement des matières…" />
+} @else if (errorMessage()) {
+  <div role="alert" class="mt-6 alert alert-error">
+    <span>{{ errorMessage() }}</span>
+  </div>
+} @else if (subjects().length === 0) {
+  <div class="mt-6 flex flex-col gap-2 text-base-content/80">
+    <p>Aucun bénévole pour cette classe pour l'instant.</p>
+    <p>
+      Écrivez-nous à
+      <a class="link link-primary" href="mailto:contact@exemple.fr">contact@exemple.fr</a>, nous
+      vous préviendrons dès qu'un cours sera proposé.
+    </p>
+  </div>
+} @else {
+  <div class="mt-6 flex flex-wrap gap-2">
+    @for (subject of subjects(); track subject.id) {
+      <button
+        type="button"
+        class="btn min-h-11 min-w-14 rounded-full px-4 text-base font-normal"
+        [class]="
+          reservation.subject()?.id === subject.id
+            ? 'border-2 border-base-content bg-secondary/40'
+            : 'border-base-300 bg-base-100'
+        "
+        [attr.aria-pressed]="reservation.subject()?.id === subject.id"
+        (click)="selectSubject(subject)"
+      >
+        {{ subject.name }}
+      </button>
+    }
+  </div>
+}
+
+@if (showSelectionError()) {
+  <p role="alert" class="mt-4 text-sm text-error">Choisissez une matière pour continuer.</p>
+}
 
 <app-bottom-actions [withBackButton]="true">
-  <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/creneau"
-    >Voir les créneaux</a
+  <button
+    type="button"
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    [class.opacity-60]="!reservation.subject()"
+    (click)="continue()"
   >
+    Continuer
+  </button>
 </app-bottom-actions>
