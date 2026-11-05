@@ -2,6 +2,7 @@ package fr.coupdepouce.back.controllers;
 
 import fr.coupdepouce.back.dto.ConfirmReservationRequest;
 import fr.coupdepouce.back.dto.CreateReservationRequest;
+import fr.coupdepouce.back.dto.ReservationSummaryDto;
 import fr.coupdepouce.back.services.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,5 +26,10 @@ public class ReservationController {
     @PostMapping("/confirm")
     public void confirmReservation(@Valid @RequestBody ConfirmReservationRequest request){
         reservationService.confirmReservation(request.token());
+    }
+
+    @GetMapping("/cancel/{token}")
+    public ReservationSummaryDto getCancelSummary(@PathVariable String token){
+        return reservationService.getCancelSummary(token);
     }
 }
