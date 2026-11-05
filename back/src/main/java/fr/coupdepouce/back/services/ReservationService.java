@@ -178,16 +178,17 @@ public class ReservationService {
     }
 
     @Transactional(readOnly = false)
-    public void cancelReservation(String token){
+    public void cancelReservation(String token) {
         CancelTokenMatch reservationDetail = findReservationDetailByCancelToken(token);
         Reservation reservation = reservationDetail.reservation();
-        if (!Objects.equals(reservation.getStatus(), "CONFIRMED")){
+        if (!Objects.equals(reservation.getStatus(), "CONFIRMED")) {
             throw new NotFoundException("Ce lien d'annulation n'est pas valide.");
         }
 
         reservation.setCancelledBy(reservationDetail.cancelledBy());
+        reservation.setCancelledAt(Instant.now(clock));
         reservation.setStatus("CANCELLED");
-        if (Objects.equals(reservationDetail.cancelledBy(), "VOLUNTEER")){
+        if (Objects.equals(reservationDetail.cancelledBy(), "VOLUNTEER")) {
             reservation.getAvailability().setActive(false);
         }
     }
