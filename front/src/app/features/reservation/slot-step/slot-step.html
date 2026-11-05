@@ -2,9 +2,70 @@
 
 <h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Choisir le créneau</h1>
 
-<calendar-date class="cally">
-  <calendar-month> </calendar-month>
-</calendar-date>
+<div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+  <calendar-date class="cally rounded-box border border-base-300 bg-base-100 shadow-sm">
+    <svg
+      aria-label="Mois précédent"
+      class="size-4 fill-current"
+      slot="previous"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+    >
+      <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+    </svg>
+    <svg
+      aria-label="Mois suivant"
+      class="size-4 fill-current"
+      slot="next"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+    >
+      <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+    </svg>
+    <calendar-month></calendar-month>
+  </calendar-date>
+
+  <!-- Heures du jour choisi -->
+  <section aria-labelledby="selected-day" class="flex-1">
+    <h2 id="selected-day" class="text-xl font-bold">Mercredi 18 novembre</h2>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box border-base-300 bg-base-100 px-4 py-2 font-normal"
+        aria-pressed="false"
+      >
+        <span class="text-base font-semibold">14:00</span>
+        <span class="text-sm text-base-content/70">Médiathèque Jean-Moulin</span>
+      </button>
+
+      <!-- Créneau sélectionné -->
+      <button
+        type="button"
+        class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box border-2 border-base-content bg-secondary/40 px-4 py-2 font-normal"
+        aria-pressed="true"
+      >
+        <span class="text-base font-semibold">16:30</span>
+        <span class="text-sm text-base-content/70">Visio</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box border-base-300 bg-base-100 px-4 py-2 font-normal"
+        aria-pressed="false"
+      >
+        <span class="text-base font-semibold">18:00</span>
+        <span class="text-sm text-base-content/70">Centre social des Lilas</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- État vide : aucun créneau dans le mois affiché -->
+<div class="mt-6 flex flex-col items-start gap-3 text-base-content/80">
+  <p>Plus de créneau ce mois-ci.</p>
+  <button type="button" class="btn btn-outline btn-sm">Voir le mois suivant →</button>
+</div>
 
 <app-bottom-actions [withBackButton]="true">
   <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/infos"
