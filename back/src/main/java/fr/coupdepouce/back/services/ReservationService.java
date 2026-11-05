@@ -3,11 +3,8 @@ package fr.coupdepouce.back.services;
 
 import fr.coupdepouce.back.dto.CancelTokenMatch;
 import fr.coupdepouce.back.dto.ReservationSummaryDto;
-import fr.coupdepouce.back.entities.Availability;
-import fr.coupdepouce.back.entities.Level;
-import fr.coupdepouce.back.entities.Location;
-import fr.coupdepouce.back.entities.Reservation;
-import fr.coupdepouce.back.entities.Subject;
+import fr.coupdepouce.back.entities.*;
+import fr.coupdepouce.back.events.ReservationCancelledEvent;
 import fr.coupdepouce.back.events.ReservationConfirmedEvent;
 import fr.coupdepouce.back.mappers.ReservationMapper;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
@@ -181,6 +178,10 @@ public class ReservationService {
     public void cancelReservation(String token) {
         CancelTokenMatch reservationDetail = findReservationDetailByCancelToken(token);
         Reservation reservation = reservationDetail.reservation();
+        boolean cancelByVolunteer = Objects.equals(reservationDetail.cancelledBy(), "VOLUNTEER");
+        Availability availability = reservation.getAvailability();
+        Volunteer volunteer = availability.getVolunteer();
+
         if (!Objects.equals(reservation.getStatus(), "CONFIRMED")) {
             throw new NotFoundException("Ce lien d'annulation n'est pas valide.");
         }
@@ -188,8 +189,23 @@ public class ReservationService {
         reservation.setCancelledBy(reservationDetail.cancelledBy());
         reservation.setCancelledAt(Instant.now(clock));
         reservation.setStatus("CANCELLED");
-        if (Objects.equals(reservationDetail.cancelledBy(), "VOLUNTEER")) {
+        if (cancelByVolunteer) {
             reservation.getAvailability().setActive(false);
         }
+        String recipientEmail = cancelByVolunteer ? reservation.getEmail() : volunteer.getEmail();
+        String recipientName = cancelByVolunteer ? reservation.getFirstName() : volunteer.getFirstName();
+        String date = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy 'à' HH'h'mm", Locale.FRENCH)
+            .withZone(ZoneId.of("Europe/Paris"))
+            .format(availability.getStartAt());
+
+        applicationEventPublisher.publishEvent(new ReservationCancelledEvent(
+            recipientEmail,
+            recipientName,
+            reservationDetail.cancelledBy(),
+            reservation.getLevel().getName(),
+            reservation.getSubject().getName(),
+            date,
+            availability.getLocation().getName()
+        ));
     }
 }
