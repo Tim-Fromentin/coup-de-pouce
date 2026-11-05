@@ -1,4 +1,6 @@
 package fr.coupdepouce.back.dto;
 
-public record CancelReservationRequest() {
+import jakarta.validation.constraints.NotBlank;
+
+public record CancelReservationRequest(@NotBlank String token) {
 }
