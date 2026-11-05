@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours annulé</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6fa; font-family: Arial, Helvetica, sans-serif; color: #14213d;">
+<div style="display: none; max-height: 0; overflow: hidden;">
+    Le cours du <span th:text="${date}">mercredi 4 novembre 2026 à 14h00</span> est annulé.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6fa; padding: 24px 12px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                   style="max-width: 600px; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
+                <tr>
+                    <td style="background-color: #14213d; padding: 18px 32px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td width="30" height="30" align="center"
+                                    style="background-color: #ffc93c; color: #14213d; border-radius: 8px; font-size: 17px; font-weight: bold;">C</td>
+                                <td style="padding-left: 10px; color: #ffffff; font-size: 18px; font-weight: bold;">Coup de pouce</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size: 16px; line-height: 24px;">
+                            <tr>
+                                <td style="padding-bottom: 18px;">
+                                    <span style="display: inline-block; background-color: #fde8e6; color: #b42318; font-size: 14px; font-weight: bold; padding: 4px 12px; border-radius: 12px;">Cours annulé</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="font-size: 26px; line-height: 32px; font-weight: bold; padding-bottom: 18px;">
+                                    Le cours est annulé
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-bottom: 18px;">
+                                    Bonjour <span th:text="${name}">Inès</span>,<br>
+                                    <span th:if="${cancelledBy == 'PARENT'}">La famille a annulé le cours. Vous n'avez pas besoin de vous déplacer.</span>
+                                    <span th:if="${cancelledBy == 'VOLUNTEER'}">Le bénévole a un empêchement et a dû annuler le cours. Nous sommes désolés.</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border: 2px solid #e3e6ee; border-radius: 12px; padding: 18px 20px; color: #4c566e;">
+                                    <strong th:text="${date}" style="font-size: 20px; line-height: 28px; text-decoration: line-through;">mercredi 4 novembre 2026 à 14h00</strong><br><br>
+                                    <strong><span th:text="${subject}">Mathématiques</span> · <span th:text="${level}">4e</span></strong><br>
+                                    <span th:text="${locationName}">Médiathèque</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${cancelledBy == 'VOLUNTEER'}">
+                                <td style="padding-top: 18px;">
+                                    Vous pouvez réserver un autre créneau sur le site.
+                                </td>
+                            </tr>
+                            <tr th:if="${cancelledBy == 'PARENT'}">
+                                <td style="padding-top: 18px;">
+                                    Votre créneau est de nouveau proposé aux autres élèves. Merci pour votre engagement !
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-top: 1px solid #e3e6ee; padding: 20px 32px; font-size: 13px; line-height: 20px; color: #4c566e;">
+                        Soutien scolaire gratuit avec des bénévoles.<br>
+                        Cet email est envoyé automatiquement, merci de ne pas y répondre.
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

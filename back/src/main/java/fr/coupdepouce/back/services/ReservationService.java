@@ -1,12 +1,12 @@
 package fr.coupdepouce.back.services;
 
 
-import fr.coupdepouce.back.entities.Availability;
-import fr.coupdepouce.back.entities.Level;
-import fr.coupdepouce.back.entities.Location;
-import fr.coupdepouce.back.entities.Reservation;
-import fr.coupdepouce.back.entities.Subject;
+import fr.coupdepouce.back.dto.CancelTokenMatch;
+import fr.coupdepouce.back.dto.ReservationSummaryDto;
+import fr.coupdepouce.back.entities.*;
+import fr.coupdepouce.back.events.ReservationCancelledEvent;
 import fr.coupdepouce.back.events.ReservationConfirmedEvent;
+import fr.coupdepouce.back.mappers.ReservationMapper;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
 import fr.coupdepouce.back.exceptions.ExpiredException;
@@ -27,6 +27,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,13 +53,13 @@ public class ReservationService {
 
     @Transactional(readOnly = false)
     public void createPendingReservation(UUID levelId,
-                        UUID subjectId,
-                        Instant startAt,
-                        UUID locationId,
-                        boolean isAdult,
-                        String firstName,
-                        String email
-    ){
+                                         UUID subjectId,
+                                         Instant startAt,
+                                         UUID locationId,
+                                         boolean isAdult,
+                                         String firstName,
+                                         String email
+    ) {
 
         Instant now = Instant.now(clock);
         Instant consentAt = Instant.now(clock);
@@ -75,13 +76,13 @@ public class ReservationService {
         Optional<Level> level = levelRepository.findById(levelId);
         Optional<Subject> subject = subjectRepository.findById(subjectId);
         Optional<Availability> availability = availabilityRepository.findOldestFreeAvailability(levelId, subjectId, startAt, locationId, now);
-        if (level.isEmpty()){
+        if (level.isEmpty()) {
             throw new NotFoundException("Aucun niveau n'a été trouvé.");
         }
-        if (subject.isEmpty()){
+        if (subject.isEmpty()) {
             throw new NotFoundException("Aucune matière n'a été trouvée.");
         }
-        if (availability.isEmpty()){
+        if (availability.isEmpty()) {
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
         Reservation reservation = new Reservation(isAdult,
@@ -98,33 +99,33 @@ public class ReservationService {
         );
         reservationRepository.expirePendingReservations(availability.get().getId(), now);
         try {
-        reservationRepository.saveAndFlush(reservation);
-        applicationEventPublisher.publishEvent(new ReservationCreatedEvent(reservation.getEmail(), validationToken));
-        } catch (DataIntegrityViolationException e){
+            reservationRepository.saveAndFlush(reservation);
+            applicationEventPublisher.publishEvent(new ReservationCreatedEvent(reservation.getEmail(), validationToken));
+        } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
     }
 
     @Transactional(readOnly = false, noRollbackFor = ExpiredException.class)
-    public void confirmReservation(String token){
+    public void confirmReservation(String token) {
         String tokenHash = tokenService.hash(token);
 
         String parentCancelToken = tokenService.createToken();
-        String  volunteerCancelToken = tokenService.createToken();
+        String volunteerCancelToken = tokenService.createToken();
         String parentCancelTokenHash = tokenService.hash(parentCancelToken);
         String volunteerCancelTokenHash = tokenService.hash(volunteerCancelToken);
         Instant now = Instant.now(clock);
         Optional<Reservation> reservation = reservationRepository.findByValidationTokenHash(tokenHash);
-        if (reservation.isEmpty()){
+        if (reservation.isEmpty()) {
             throw new NotFoundException("Ce lien de validation n'existe pas.");
         }
-        if (reservation.get().getStatus().equals("CONFIRMED")){
+        if (reservation.get().getStatus().equals("CONFIRMED")) {
             return;
         }
-        if (!reservation.get().getStatus().equals("PENDING")){
+        if (!reservation.get().getStatus().equals("PENDING")) {
             throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
         }
-        if (!reservation.get().getValidationExpiresAt().isAfter(now)){
+        if (!reservation.get().getValidationExpiresAt().isAfter(now)) {
             reservation.get().setStatus("EXPIRED");
             throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
         }
@@ -151,6 +152,60 @@ public class ReservationService {
             date,
             location.getName(),
             locationAddress
+        ));
+    }
+
+    private CancelTokenMatch findReservationDetailByCancelToken(String token) {
+        String tokenHash = tokenService.hash(token);
+        return reservationRepository.findByParentCancelTokenHash(tokenHash)
+            .map(reservation -> new CancelTokenMatch(reservation, "PARENT"))
+            .or(() -> reservationRepository.findByVolunteerCancelTokenHash(tokenHash)
+                .map(reservation -> new CancelTokenMatch(reservation, "VOLUNTEER")))
+            .orElseThrow(() -> new NotFoundException("Ce lien d'annulation n'est pas valide."));
+    }
+
+    @Transactional(readOnly = true)
+    public ReservationSummaryDto getCancelSummary(String token) {
+        CancelTokenMatch reservationDetail = findReservationDetailByCancelToken(token);
+        Reservation reservation = reservationDetail.reservation();
+        if (!Objects.equals(reservation.getStatus(), "CONFIRMED")) {
+            throw new NotFoundException("Ce lien d'annulation n'est pas valide.");
+        }
+        return ReservationMapper.mapToSummaryDto(reservation);
+    }
+
+    @Transactional(readOnly = false)
+    public void cancelReservation(String token) {
+        CancelTokenMatch reservationDetail = findReservationDetailByCancelToken(token);
+        Reservation reservation = reservationDetail.reservation();
+        boolean cancelByVolunteer = Objects.equals(reservationDetail.cancelledBy(), "VOLUNTEER");
+        Availability availability = reservation.getAvailability();
+        Volunteer volunteer = availability.getVolunteer();
+
+        if (!Objects.equals(reservation.getStatus(), "CONFIRMED")) {
+            throw new NotFoundException("Ce lien d'annulation n'est pas valide.");
+        }
+
+        reservation.setCancelledBy(reservationDetail.cancelledBy());
+        reservation.setCancelledAt(Instant.now(clock));
+        reservation.setStatus("CANCELLED");
+        if (cancelByVolunteer) {
+            reservation.getAvailability().setActive(false);
+        }
+        String recipientEmail = cancelByVolunteer ? reservation.getEmail() : volunteer.getEmail();
+        String recipientName = cancelByVolunteer ? reservation.getFirstName() : volunteer.getFirstName();
+        String date = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy 'à' HH'h'mm", Locale.FRENCH)
+            .withZone(ZoneId.of("Europe/Paris"))
+            .format(availability.getStartAt());
+
+        applicationEventPublisher.publishEvent(new ReservationCancelledEvent(
+            recipientEmail,
+            recipientName,
+            reservationDetail.cancelledBy(),
+            reservation.getLevel().getName(),
+            reservation.getSubject().getName(),
+            date,
+            availability.getLocation().getName()
         ));
     }
 }

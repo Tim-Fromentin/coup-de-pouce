@@ -57,6 +57,26 @@ public class EmailService {
         send(context, "email/volunteer-confirmation", to, "Nouveau cours réservé");
     }
 
+
+    public void sendCancellationEmail(
+        String to,
+        String name,
+        String cancelledBy,
+        String level,
+        String subject,
+        String date,
+        String locationName
+    ){
+        Context context = new Context();
+        context.setVariable("name", name);
+        context.setVariable("cancelledBy", cancelledBy);
+        context.setVariable("level", level);
+        context.setVariable("subject", subject);
+        context.setVariable("date", date);
+        context.setVariable("locationName", locationName);
+        send(context, "email/cancellation", to, "Cours annulé");
+    }
+
     private void send(Context context, String template, String to, String emailSubject) {
         try {
             String html = templateEngine.process(template, context);
