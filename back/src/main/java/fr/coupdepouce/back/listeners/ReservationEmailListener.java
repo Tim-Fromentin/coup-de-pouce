@@ -1,5 +1,6 @@
 package fr.coupdepouce.back.listeners;
 
+import fr.coupdepouce.back.events.ReservationCancelledEvent;
 import fr.coupdepouce.back.events.ReservationConfirmedEvent;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.services.EmailService;
@@ -28,7 +29,7 @@ public class ReservationEmailListener {
 
     @TransactionalEventListener
     @Async
-    public void onReservationConfirmed(ReservationConfirmedEvent event){
+    public void onReservationConfirmed(ReservationConfirmedEvent event) {
         emailService.sendParentConfirmationEmail(event.parentEmail(),
             event.parentCancelToken(),
             event.studentFirstName(),
@@ -46,5 +47,19 @@ public class ReservationEmailListener {
             event.date(),
             event.locationName(),
             event.locationAddress());
+    }
+
+    @TransactionalEventListener
+    @Async
+    public void onReservationCancelled(ReservationCancelledEvent event) {
+        emailService.sendCancellationEmail(
+            event.recipientEmail(),
+            event.recipientFirstName(),
+            event.cancelledBy(),
+            event.level(),
+            event.subject(),
+            event.date(),
+            event.locationName()
+        );
     }
 }
