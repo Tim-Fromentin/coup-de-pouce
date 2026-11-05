@@ -27,4 +27,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
     int deleteReservationsWithCourseBefore(@Param("cutoff") Instant cutoff);
 
     Optional<Reservation> findByValidationTokenHash(String tokenHash);
+
+    Optional<Reservation> findByParentCancelTokenHash(String tokenHash);
+    Optional<Reservation> findByVolunteerCancelTokenHash(String tokenHash);
 }
