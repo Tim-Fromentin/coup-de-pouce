@@ -1,7 +1,9 @@
 package fr.coupdepouce.back.services;
 
 import fr.coupdepouce.back.TestcontainersConfiguration;
+import fr.coupdepouce.back.dto.ReservationSummaryDto;
 import fr.coupdepouce.back.entities.*;
+import fr.coupdepouce.back.events.ReservationCancelledEvent;
 import fr.coupdepouce.back.events.ReservationConfirmedEvent;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
@@ -393,4 +395,214 @@ public class ReservationServiceTest {
         assertThat(reservation.getStatus()).isEqualTo("CANCELLED");
     }
 
+    @Test
+    public void cancelSummaryReturnsTheReservationDetails() {
+        TokenService tokenService = new TokenService();
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 25, 1, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        String parentCancelToken = "parent-cancel-token";
+        String tokenHash = tokenService.hash(parentCancelToken);
+
+
+        Reservation reservation = new Reservation(true,
+            "Léo",
+            "leo@gmail.com",
+            FIXED_CLOCK.instant(),
+            "edpPff2",
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            tokenHash,
+            "efeolw5&",
+            availability,
+            cp,
+            math);
+
+        reservation.setStatus("CONFIRMED");
+        reservationRepository.save(reservation);
+
+        Location gymnase = locationRepository.save(new Location("gymnase", "8 avenue jean jaurès", "41000", "Blois", true));
+        Availability otherAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 28, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 28, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            gymnase
+        ));
+        Reservation witness = new Reservation(true,
+            "Léa",
+            "lea@gmail.com",
+            FIXED_CLOCK.instant(),
+            "witness-validation-hash",
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            tokenService.hash("witness-parent-cancel-token"),
+            "witness-volunteer-cancel-hash",
+            otherAvailability,
+            cp,
+            math);
+        witness.setStatus("CONFIRMED");
+        reservationRepository.save(witness);
+
+        ReservationSummaryDto reservationSummary = reservationService.getCancelSummary(parentCancelToken);
+
+        assertThat(reservationSummary)
+            .extracting(ReservationSummaryDto::level, ReservationSummaryDto::subject, ReservationSummaryDto::startAt)
+            .containsExactly("CP", "Mathématiques", ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant());
+        assertThat(reservationSummary.location().name()).isEqualTo("médiathèque");
+    }
+
+    @Test
+    public void cancelSummaryDoesNotCancelTheReservation() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = saveAvailability(john, "médiathèque", 25);
+        Reservation reservation = saveConfirmedReservation("Léo", "leo@gmail.com", availability, "leo-parent-cancel", "leo-volunteer-cancel");
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", saveAvailability(john, "gymnase", 28), "lea-parent-cancel", "lea-volunteer-cancel");
+
+        reservationService.getCancelSummary("leo-parent-cancel");
+
+        assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(reservation.getCancelledAt()).isNull();
+        assertThat(availability.isActive()).isTrue();
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(applicationEvents.stream(ReservationCancelledEvent.class)).isEmpty();
+    }
+
+    @Test
+    public void cancelByParentFreesTheSlot() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = saveAvailability(john, "médiathèque", 25);
+        Reservation reservation = saveConfirmedReservation("Léo", "leo@gmail.com", availability, "leo-parent-cancel", "leo-volunteer-cancel");
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", saveAvailability(john, "gymnase", 28), "lea-parent-cancel", "lea-volunteer-cancel");
+
+        reservationService.cancelReservation("leo-parent-cancel");
+
+        assertThat(reservation)
+            .extracting(Reservation::getStatus, Reservation::getCancelledBy, Reservation::getCancelledAt)
+            .containsExactly("CANCELLED", "PARENT", FIXED_CLOCK.instant());
+        assertThat(availability.isActive()).isTrue();
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+
+        List<ReservationCancelledEvent> cancelledEvents = applicationEvents.stream(ReservationCancelledEvent.class).toList();
+        assertThat(cancelledEvents)
+            .extracting(ReservationCancelledEvent::recipientEmail, ReservationCancelledEvent::recipientFirstName, ReservationCancelledEvent::cancelledBy)
+            .containsExactly(tuple("john@gmail.com", "john", "PARENT"));
+    }
+
+    @Test
+    public void cancelByVolunteerDeactivatesTheSlot() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = saveAvailability(john, "médiathèque", 25);
+        Availability witnessAvailability = saveAvailability(john, "gymnase", 28);
+        Reservation reservation = saveConfirmedReservation("Léo", "leo@gmail.com", availability, "leo-parent-cancel", "leo-volunteer-cancel");
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", witnessAvailability, "lea-parent-cancel", "lea-volunteer-cancel");
+
+        reservationService.cancelReservation("leo-volunteer-cancel");
+
+        assertThat(reservation)
+            .extracting(Reservation::getStatus, Reservation::getCancelledBy, Reservation::getCancelledAt)
+            .containsExactly("CANCELLED", "VOLUNTEER", FIXED_CLOCK.instant());
+        assertThat(availability.isActive()).isFalse();
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(witnessAvailability.isActive()).isTrue();
+
+        List<ReservationCancelledEvent> cancelledEvents = applicationEvents.stream(ReservationCancelledEvent.class).toList();
+        assertThat(cancelledEvents)
+            .extracting(ReservationCancelledEvent::recipientEmail, ReservationCancelledEvent::recipientFirstName, ReservationCancelledEvent::cancelledBy)
+            .containsExactly(tuple("leo@gmail.com", "Léo", "VOLUNTEER"));
+    }
+
+    @Test
+    public void cancelWithUnknownTokenIsRejected() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", saveAvailability(john, "gymnase", 28), "lea-parent-cancel", "lea-volunteer-cancel");
+
+        assertThatThrownBy(() -> reservationService.cancelReservation("unknown-token"))
+            .isInstanceOf(NotFoundException.class);
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(applicationEvents.stream(ReservationCancelledEvent.class)).isEmpty();
+    }
+
+    @Test
+    public void cancelAlreadyCancelledReservationIsRejected() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Availability availability = saveAvailability(john, "médiathèque", 25);
+        Reservation reservation = saveConfirmedReservation("Léo", "leo@gmail.com", availability, "leo-parent-cancel", "leo-volunteer-cancel");
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", saveAvailability(john, "gymnase", 28), "lea-parent-cancel", "lea-volunteer-cancel");
+        reservationService.cancelReservation("leo-parent-cancel");
+
+        assertThatThrownBy(() -> reservationService.cancelReservation("leo-volunteer-cancel"))
+            .isInstanceOf(NotFoundException.class);
+        assertThat(reservation.getCancelledBy()).isEqualTo("PARENT");
+        assertThat(availability.isActive()).isTrue();
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+        assertThat(applicationEvents.stream(ReservationCancelledEvent.class)).hasSize(1);
+    }
+
+    @Test
+    public void cancelPendingReservationIsRejected() {
+        ReservationService reservationService = newReservationService();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Reservation reservation = saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "médiathèque", 25), "leo-parent-cancel", "leo-volunteer-cancel");
+        reservation.setStatus("PENDING");
+        Reservation witness = saveConfirmedReservation("Léa", "lea@gmail.com", saveAvailability(john, "gymnase", 28), "lea-parent-cancel", "lea-volunteer-cancel");
+
+        assertThatThrownBy(() -> reservationService.cancelReservation("leo-parent-cancel"))
+            .isInstanceOf(NotFoundException.class);
+        assertThat(reservation.getStatus()).isEqualTo("PENDING");
+        assertThat(reservation.getCancelledAt()).isNull();
+        assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
+    }
+
+    private ReservationService newReservationService() {
+        return new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, new TokenService(), applicationEventPublisher);
+    }
+
+    private Availability saveAvailability(Volunteer volunteer, String locationName, int dayOfMonth) {
+        Location location = locationRepository.save(new Location(locationName, "3 rue charle de gaule", "41000", "Blois", true));
+        return availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, dayOfMonth, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, dayOfMonth, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            volunteer,
+            location
+        ));
+    }
+
+    private Reservation saveConfirmedReservation(String firstName, String email, Availability availability, String parentCancelToken, String volunteerCancelToken) {
+        TokenService tokenService = new TokenService();
+        Level cp = levelRepository.findById(UUID.fromString("00000000-0000-0000-0001-000000000001")).orElseThrow();
+        Subject math = subjectRepository.findById(UUID.fromString("00000000-0000-0000-0002-000000000001")).orElseThrow();
+        Reservation reservation = new Reservation(true,
+            firstName,
+            email,
+            FIXED_CLOCK.instant(),
+            tokenService.hash(email + "-validation"),
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            tokenService.hash(parentCancelToken),
+            tokenService.hash(volunteerCancelToken),
+            availability,
+            cp,
+            math);
+        reservation.setStatus("CONFIRMED");
+        return reservationRepository.save(reservation);
+    }
 }
