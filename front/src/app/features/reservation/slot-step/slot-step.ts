@@ -1,8 +1,11 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { BottomActions } from '../../../shared/bottom-actions/bottom-actions';
 import { ReservationSteps } from '../../../shared/reservation-steps/reservation-steps';
 import 'cally';
+import { SlotService } from '../../../core/slot.service';
+import { ReservationDraftService, Slot } from '../reservation-draft.service';
+import { ApiError } from '../../../core/api-error';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -11,4 +14,53 @@ import 'cally';
   styleUrl: './slot-step.css',
   templateUrl: './slot-step.html',
 })
-export class SlotStep {}
+export class SlotStep {
+  private readonly slotService = inject(SlotService);
+  private readonly router = inject(Router);
+  protected readonly reservation = inject(ReservationDraftService);
+  protected readonly slots = signal<Slot[]>([]);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly isLoading = signal(true);
+
+  protected readonly displayedMonth = signal(firstDayOfMonth(new Date()));
+
+  private loadSlots(): void {
+    const level = this.reservation.level();
+    const subject = this.reservation.subject();
+    if (!level || !subject) {
+      return;
+    }
+    const month = this.displayedMonth();
+    const from = toIsoDate(month);
+    const to = toIsoDate(new Date(month.getFullYear(), month.getMonth() + 1, 1));
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.slotService.getSlots(level.id, subject.id, from, to).subscribe({
+      next: (result) => {
+        this.slots.set(result);
+        this.isLoading.set(false);
+      },
+      error: (error: ApiError) => {
+        this.errorMessage.set(error.message);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  constructor() {
+    this.loadSlots();
+  }
+}
+
+function firstDayOfMonth(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+function toIsoDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
