@@ -52,6 +52,17 @@ export class SlotStep {
   constructor() {
     this.loadSlots();
   }
+
+  protected changeMonth(event: Event): void {
+    const focusedDay = (event as CustomEvent<Date>).detail;
+    const month = new Date(focusedDay.getUTCFullYear(), focusedDay.getUTCMonth(), 1);
+
+    if (month.getTime() === this.displayedMonth().getTime()) {
+      return;
+    }
+    this.displayedMonth.set(month);
+    this.loadSlots();
+  }
 }
 
 function firstDayOfMonth(date: Date) {
