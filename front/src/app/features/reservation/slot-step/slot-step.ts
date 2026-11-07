@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BottomActions } from '../../../shared/bottom-actions/bottom-actions';
 import { ReservationSteps } from '../../../shared/reservation-steps/reservation-steps';
@@ -6,6 +6,10 @@ import 'cally';
 import { SlotService } from '../../../core/slot.service';
 import { ReservationDraftService, Slot } from '../reservation-draft.service';
 import { ApiError } from '../../../core/api-error';
+
+const FRANCE_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Paris',
+});
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -23,6 +27,10 @@ export class SlotStep {
   protected readonly isLoading = signal(true);
 
   protected readonly displayedMonth = signal(firstDayOfMonth(new Date()));
+
+  protected readonly availableDays = computed(
+    () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
+  );
 
   private loadSlots(): void {
     const level = this.reservation.level();
