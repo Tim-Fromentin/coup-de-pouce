@@ -10,6 +10,12 @@ import { ApiError } from '../../../core/api-error';
 const FRANCE_DAY = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Paris',
 });
+const DAY_LABEL = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -25,18 +31,37 @@ export class SlotStep {
   protected readonly slots = signal<Slot[]>([]);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly isLoading = signal(true);
+  protected readonly selectedDay = signal<string | null>(null);
 
   protected readonly displayedMonth = signal(firstDayOfMonth(new Date()));
+
+  protected readonly slotsOfSelectedDay = computed(() =>
+    this.slots()
+      .filter((slot) => FRANCE_DAY.format(new Date(slot.startAt)) === this.selectedDay())
+      .sort((a, b) => a.startAt.localeCompare(b.startAt)),
+  );
 
   protected readonly availableDays = computed(
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
   );
 
-  protected readonly getDayParts = (date: Date): string =>
-    this.availableDays().has(toCallyDate(date)) ? 'available' : '';
+  protected readonly selectedDayLabel = computed(() => {
+    const day = this.selectedDay();
+    if (!day) {
+      return null;
+    }
+    return capitalize(DAY_LABEL.format(new Date(day)));
+  });
 
-  protected readonly isDayDisallowed = (date: Date): boolean =>
-    !this.availableDays().has(toCallyDate(date));
+  protected readonly getDayParts = computed(() => {
+    const availableDays = this.availableDays();
+    return (date: Date): string => (availableDays.has(toCallyDate(date)) ? 'available' : '');
+  });
+
+  protected readonly isDayDisallowed = computed(() => {
+    const availableDays = this.availableDays();
+    return (date: Date): boolean => !availableDays.has(toCallyDate(date));
+  });
 
   private loadSlots(): void {
     const level = this.reservation.level();
@@ -77,6 +102,11 @@ export class SlotStep {
     this.displayedMonth.set(month);
     this.loadSlots();
   }
+
+  protected selectDay(event: Event): void {
+    const day = (event.target as HTMLInputElement).value;
+    this.selectedDay.set(day);
+  }
 }
 
 function firstDayOfMonth(date: Date) {
@@ -93,4 +123,8 @@ function toIsoDate(date: Date) {
 // Cally envoie des dates à minuit UTC : toISOString ne les décale pas
 function toCallyDate(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
