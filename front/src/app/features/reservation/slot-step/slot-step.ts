@@ -16,6 +16,11 @@ const DAY_LABEL = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'long',
 });
+const HOUR_LABEL = new Intl.DateTimeFormat('fr-FR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Paris',
+});
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -35,6 +40,18 @@ export class SlotStep {
 
   protected readonly displayedMonth = signal(firstDayOfMonth(new Date()));
 
+  protected selectSlot(slot: Slot): void {
+    this.reservation.selectSlot({
+      startAt: slot.startAt,
+      endAt: slot.endAt,
+      location: slot.location,
+    });
+  }
+
+  protected isSelected(slot: Slot): boolean {
+    const selectSlot = this.reservation.slot();
+    return selectSlot?.startAt === slot.startAt && selectSlot?.location.id === slot.location.id;
+  }
   protected readonly slotsOfSelectedDay = computed(() =>
     this.slots()
       .filter((slot) => FRANCE_DAY.format(new Date(slot.startAt)) === this.selectedDay())
@@ -44,6 +61,10 @@ export class SlotStep {
   protected readonly availableDays = computed(
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
   );
+
+  protected formatHour(slot: Slot): string {
+    return HOUR_LABEL.format(new Date(slot.startAt));
+  }
 
   protected readonly selectedDayLabel = computed(() => {
     const day = this.selectedDay();
