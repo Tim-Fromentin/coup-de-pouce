@@ -4,6 +4,7 @@
 
 <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
   <calendar-date
+    [isDateDisallowed]="isDayDisallowed"
     class="cally rounded-box border border-base-300 bg-base-100 shadow-sm"
     (focusday)="changeMonth($event)"
   >

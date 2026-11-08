@@ -32,6 +32,9 @@ export class SlotStep {
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
   );
 
+  protected readonly isDayDisallowed = (date: Date): boolean =>
+    !this.availableDays().has(date.toISOString().slice(0, 10));
+
   private loadSlots(): void {
     const level = this.reservation.level();
     const subject = this.reservation.subject();
