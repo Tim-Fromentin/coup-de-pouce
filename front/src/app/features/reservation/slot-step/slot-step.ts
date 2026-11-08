@@ -32,8 +32,11 @@ export class SlotStep {
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
   );
 
+  protected readonly getDayParts = (date: Date): string =>
+    this.availableDays().has(toCallyDate(date)) ? 'available' : '';
+
   protected readonly isDayDisallowed = (date: Date): boolean =>
-    !this.availableDays().has(date.toISOString().slice(0, 10));
+    !this.availableDays().has(toCallyDate(date));
 
   private loadSlots(): void {
     const level = this.reservation.level();
@@ -85,4 +88,9 @@ function toIsoDate(date: Date) {
   const day = String(date.getDate()).padStart(2, '0');
 
   return `${year}-${month}-${day}`;
+}
+
+// Cally envoie des dates à minuit UTC : toISOString ne les décale pas
+function toCallyDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }

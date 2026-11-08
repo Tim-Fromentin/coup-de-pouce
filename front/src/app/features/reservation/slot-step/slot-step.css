@@ -1,0 +1,4 @@
+calendar-month::part(available) {
+  background-color: color-mix(in oklab, var(--color-secondary) 40%, transparent);
+  font-weight: 700;
+}
