@@ -74,8 +74,16 @@
     </button>
   </div>
 }
+@if (showSelectionError()) {
+  <p role="alert" class="mt-4 text-sm text-error">Choisissez un créneau pour continuer.</p>
+}
 <app-bottom-actions [withBackButton]="true">
-  <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/infos"
-    >Continuer</a
+  <button
+    type="button"
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    [class.opacity-60]="!reservation.slot()"
+    (click)="continue()"
   >
+    Continuer
+  </button>
 </app-bottom-actions>

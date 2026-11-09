@@ -1,5 +1,5 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { BottomActions } from '../../../shared/bottom-actions/bottom-actions';
 import { ReservationSteps } from '../../../shared/reservation-steps/reservation-steps';
 import 'cally';
@@ -25,7 +25,7 @@ const HOUR_LABEL = new Intl.DateTimeFormat('fr-FR', {
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [RouterLink, ReservationSteps, BottomActions, LoadingIndicator],
+  imports: [ReservationSteps, BottomActions, LoadingIndicator],
   selector: 'app-slot-step',
   styleUrl: './slot-step.css',
   templateUrl: './slot-step.html',
@@ -38,6 +38,7 @@ export class SlotStep {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly isLoading = signal(true);
   protected readonly selectedDay = signal<string | null>(null);
+  protected readonly showSelectionError = signal<boolean>(false);
 
   protected readonly displayedMonth = signal(firstDayOfMonth(new Date()));
 
@@ -47,6 +48,7 @@ export class SlotStep {
       endAt: slot.endAt,
       location: slot.location,
     });
+    this.showSelectionError.set(false);
   }
 
   protected isSelected(slot: Slot): boolean {
@@ -116,6 +118,14 @@ export class SlotStep {
         this.isLoading.set(false);
       },
     });
+  }
+
+  protected continue(): void {
+    if (!this.reservation.slot()) {
+      this.showSelectionError.set(true);
+      return;
+    }
+    void this.router.navigateByUrl('/reserver/infos');
   }
 
   constructor() {
