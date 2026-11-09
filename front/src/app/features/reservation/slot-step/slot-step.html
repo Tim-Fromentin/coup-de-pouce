@@ -7,6 +7,7 @@
     [isDateDisallowed]="isDayDisallowed()"
     class="cally rounded-box border border-base-300 bg-base-100 shadow-sm"
     (focusday)="changeMonth($event)"
+    [focusedDate]="focusedDate()"
     [value]="selectedDay()"
     (change)="selectDay($event)"
     [getDayParts]="getDayParts()"
@@ -58,12 +59,21 @@
   }
 </div>
 
-<!-- État vide : aucun créneau dans le mois affiché -->
-<div class="mt-6 flex flex-col items-start gap-3 text-base-content/80">
-  <p>Plus de créneau ce mois-ci.</p>
-  <button type="button" class="btn btn-outline btn-sm">Voir le mois suivant →</button>
-</div>
-
+@if (isLoading()) {
+  <app-loading-indicator />
+} @else if (errorMessage()) {
+  <div role="alert" class="mt-6 alert alert-error">
+    <span>{{ errorMessage() }}</span>
+  </div>
+} @else if (slots().length === 0) {
+  <!-- État vide : aucun créneau dans le mois affiché -->
+  <div class="mt-6 flex flex-col items-start gap-3 text-base-content/80">
+    <p>Plus de créneau ce mois-ci.</p>
+    <button type="button" class="btn btn-outline btn-sm" (click)="showNextMonth()">
+      Voir le mois suivant →
+    </button>
+  </div>
+}
 <app-bottom-actions [withBackButton]="true">
   <a class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8" routerLink="/reserver/infos"
     >Continuer</a

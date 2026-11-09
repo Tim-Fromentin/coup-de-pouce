@@ -6,6 +6,7 @@ import 'cally';
 import { SlotService } from '../../../core/slot.service';
 import { ReservationDraftService, Slot } from '../reservation-draft.service';
 import { ApiError } from '../../../core/api-error';
+import { LoadingIndicator } from '../../../shared/loading-indicator/loading-indicator';
 
 const FRANCE_DAY = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Paris',
@@ -24,7 +25,7 @@ const HOUR_LABEL = new Intl.DateTimeFormat('fr-FR', {
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [RouterLink, ReservationSteps, BottomActions],
+  imports: [RouterLink, ReservationSteps, BottomActions, LoadingIndicator],
   selector: 'app-slot-step',
   styleUrl: './slot-step.css',
   templateUrl: './slot-step.html',
@@ -49,14 +50,22 @@ export class SlotStep {
   }
 
   protected isSelected(slot: Slot): boolean {
-    const selectSlot = this.reservation.slot();
-    return selectSlot?.startAt === slot.startAt && selectSlot?.location.id === slot.location.id;
+    const selectedSlot = this.reservation.slot();
+    return selectedSlot?.startAt === slot.startAt && selectedSlot?.location.id === slot.location.id;
+  }
+
+  protected showNextMonth(): void {
+    const month = this.displayedMonth();
+    this.displayedMonth.set(new Date(month.getFullYear(), month.getMonth() + 1, 1));
+    this.loadSlots();
   }
   protected readonly slotsOfSelectedDay = computed(() =>
     this.slots()
       .filter((slot) => FRANCE_DAY.format(new Date(slot.startAt)) === this.selectedDay())
       .sort((a, b) => a.startAt.localeCompare(b.startAt)),
   );
+
+  protected readonly focusedDate = computed(() => toIsoDate(this.displayedMonth()));
 
   protected readonly availableDays = computed(
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
