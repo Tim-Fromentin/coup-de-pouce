@@ -34,29 +34,32 @@
   </calendar-date>
 
   <!-- Heures du jour choisi -->
-  @if (selectedDayLabel(); as label) {
-    <section aria-labelledby="selected-day" class="flex-1">
-      <h2 id="selected-day" class="text-xl font-bold">{{ label }}</h2>
-      <div class="mt-4 flex flex-wrap gap-2">
-        @for (slot of slotsOfSelectedDay(); track slot.startAt + slot.location.id) {
-          <button
-            type="button"
-            class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box px-4 py-2 font-normal"
-            [class]="
-              isSelected(slot)
-                ? 'border-2 border-base-content bg-secondary/40'
-                : 'border-base-300 bg-base-100'
-            "
-            [attr.aria-pressed]="isSelected(slot)"
-            (click)="selectSlot(slot)"
-          >
-            <span class="text-base font-semibold">{{ formatHour(slot) }}</span>
-            <span class="text-sm text-base-content/70">{{ slot.location.name }}</span>
-          </button>
-        }
-      </div>
-    </section>
-  }
+  <div class="flex-1" aria-live="polite">
+    @if (selectedDayLabel(); as label) {
+      <section aria-labelledby="selected-day">
+        <h2 id="selected-day" class="text-xl font-bold">{{ label }}</h2>
+        <div class="mt-4 flex flex-wrap gap-2">
+          @for (slot of slotsOfSelectedDay(); track slot.startAt + slot.location.id) {
+            <button
+              type="button"
+              class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box px-4 py-2 font-normal"
+              [class]="
+                isSelected(slot)
+                  ? 'border-2 border-base-content bg-secondary/40'
+                  : 'border-base-300 bg-base-100'
+              "
+              [attr.aria-pressed]="isSelected(slot)"
+              [attr.aria-label]="formatHour(slot) + ', ' + slot.location.name"
+              (click)="selectSlot(slot)"
+            >
+              <span class="text-base font-semibold">{{ formatHour(slot) }}</span>
+              <span class="text-sm text-base-content/70">{{ slot.location.name }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
 </div>
 
 @if (isLoading()) {
