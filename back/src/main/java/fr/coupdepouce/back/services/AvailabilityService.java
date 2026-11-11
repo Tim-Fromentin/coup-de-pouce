@@ -56,7 +56,7 @@ public class AvailabilityService {
 
         ZoneId paris = ZoneId.of("Europe/Paris");
         Instant from = periodStart.atStartOfDay(paris).toInstant();
-        Instant to = periodEnd.atStartOfDay(paris).plusDays(1).toInstant();
+        Instant to = periodEnd.atStartOfDay(paris).toInstant();
 
         return  availabilityRepository.findFreeAvailabilities(levelId, subjectId, from, to, now)
             .stream()
