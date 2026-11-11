@@ -42,7 +42,19 @@ describe('ReservationDraftService', () => {
     draft.selectSlot(SLOT);
     expect(draft.reachableStepIndex()).toBe(3);
     draft.selectIsAdult(false);
+    expect(draft.reachableStepIndex()).toBe(3);
+    draft.saveStudentInfo(false, 'Léa', 'parent@example.com');
     expect(draft.reachableStepIndex()).toBe(4);
+  });
+
+  it('garde le majeur ou non, le prénom et l’email de l’élève', () => {
+    const draft = createService();
+
+    draft.saveStudentInfo(true, 'Léa', 'lea@example.com');
+
+    expect(draft.isAdult()).toBe(true);
+    expect(draft.firstName()).toBe('Léa');
+    expect(draft.email()).toBe('lea@example.com');
   });
 
   it('efface la matière et le créneau quand on change de niveau, mais garde le majeur ou non', () => {
