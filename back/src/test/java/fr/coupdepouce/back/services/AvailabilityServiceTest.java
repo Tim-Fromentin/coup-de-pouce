@@ -89,7 +89,7 @@ public class AvailabilityServiceTest {
             cp.getId(),
             math.getId(),
             LocalDate.of(2026, 10, 25),
-            LocalDate.of(2026, 10, 25));
+            LocalDate.of(2026, 10, 26));
 
         assertThat(result)
             .extracting(SlotDto::startAt)
@@ -141,13 +141,56 @@ public class AvailabilityServiceTest {
             cp.getId(),
             math.getId(),
             LocalDate.of(2026, 10, 20),
-            LocalDate.of(2026, 10, 20));
+            LocalDate.of(2026, 10, 21));
 
         assertThat(result)
             .extracting(SlotDto::startAt, slot -> slot.location().id())
             .containsExactlyInAnyOrder(
                 tuple(mediathequeAvailability.getStartAt(), mediatheque.getId()),
                 tuple(libraryAvailability.getStartAt(), library.getId()));
+    }
+
+    @Test
+    public void excludesSlotsOfTheEndDay() {
+        AvailabilityService availabilityService = new AvailabilityService(
+            availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Availability dayBeforeEndAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 23, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 22, 0, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Availability endDayAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 22, 0, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 22, 1, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        List<SlotDto> result = availabilityService.getFreeSlots(
+            cp.getId(),
+            math.getId(),
+            LocalDate.of(2026, 10, 21),
+            LocalDate.of(2026, 10, 22));
+
+        assertThat(result)
+            .extracting(SlotDto::startAt)
+            .containsExactly(dayBeforeEndAvailability.getStartAt())
+            .doesNotContain(endDayAvailability.getStartAt());
     }
 
 }
