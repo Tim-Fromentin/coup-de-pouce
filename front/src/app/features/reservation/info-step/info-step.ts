@@ -31,7 +31,10 @@ export class InfoStep {
       Validators.required,
       Validators.email,
     ]),
-    consent: this.formBuilder.nonNullable.control(false, Validators.requiredTrue),
+    consent: this.formBuilder.nonNullable.control(
+      this.reservation.consent(),
+      Validators.requiredTrue,
+    ),
   });
   protected readonly isAdult = toSignal(this.form.controls.isAdult.valueChanges, {
     initialValue: this.form.controls.isAdult.value,
@@ -51,8 +54,9 @@ export class InfoStep {
     }
     this.reservation.saveStudentInfo(
       this.form.controls.isAdult.value,
-      this.form.controls.firstName.value,
-      this.form.controls.email.value,
+      this.form.controls.firstName.value.trim(),
+      this.form.controls.email.value.trim(),
+      this.form.controls.consent.value,
     );
     void this.router.navigateByUrl('/reserver/recapitulatif');
   }

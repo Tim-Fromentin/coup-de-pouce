@@ -28,6 +28,7 @@ export interface ReservationDraft {
   isAdult: boolean | null;
   firstName: string | null;
   email: string | null;
+  consent: boolean;
 }
 
 const EMPTY_DRAFT: ReservationDraft = {
@@ -37,6 +38,7 @@ const EMPTY_DRAFT: ReservationDraft = {
   isAdult: null,
   firstName: null,
   email: null,
+  consent: false,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -49,13 +51,14 @@ export class ReservationDraftService {
   readonly isAdult = computed(() => this.draft().isAdult);
   readonly firstName = computed(() => this.draft().firstName);
   readonly email = computed(() => this.draft().email);
+  readonly consent = computed(() => this.draft().consent);
 
   readonly reachableStepIndex = computed(() => {
-    const { level, subject, slot, isAdult, firstName, email } = this.draft();
+    const { level, subject, slot, isAdult, firstName, email, consent } = this.draft();
     if (!level) return 0;
     if (!subject) return 1;
     if (!slot) return 2;
-    if (isAdult === null || firstName === null || email === null) return 3;
+    if (isAdult === null || firstName === null || email === null || !consent) return 3;
     return 4;
   });
 
@@ -81,8 +84,8 @@ export class ReservationDraftService {
     this.save({ ...this.draft(), isAdult });
   }
 
-  saveStudentInfo(isAdult: boolean, firstName: string, email: string): void {
-    this.save({ ...this.draft(), isAdult, firstName, email });
+  saveStudentInfo(isAdult: boolean, firstName: string, email: string, consent: boolean): void {
+    this.save({ ...this.draft(), isAdult, firstName, email, consent });
   }
 
   clear(): void {
