@@ -23,10 +23,10 @@ export class InfoStep {
       this.reservation.isAdult(),
       Validators.required,
     ),
-    firstName: this.formBuilder.nonNullable.control<string>(
-      this.reservation.firstName() ?? '',
+    firstName: this.formBuilder.nonNullable.control<string>(this.reservation.firstName() ?? '', [
       Validators.required,
-    ),
+      Validators.pattern(/\S/),
+    ]),
     email: this.formBuilder.nonNullable.control<string>(this.reservation.email() ?? '', [
       Validators.required,
       Validators.email,
@@ -77,6 +77,9 @@ export class InfoStep {
       return null;
     }
     if (firstName.hasError('required')) {
+      return 'Saisissez un prénom.';
+    }
+    if (firstName.hasError('pattern')) {
       return 'Saisissez un prénom.';
     }
     return null;
