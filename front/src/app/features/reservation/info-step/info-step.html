@@ -12,7 +12,7 @@
   (ngSubmit)="submit()"
 >
   <!-- Majeur ou mineur -->
-  <fieldset class="flex flex-col gap-2.5">
+  <fieldset class="flex flex-col gap-2.5" aria-describedby="is-adult-error">
     <legend class="mb-2.5 font-bold">L'élève est-il majeur ?</legend>
     <div class="flex flex-wrap gap-2">
       <label
@@ -41,14 +41,14 @@
       </label>
     </div>
     <!-- Erreur, après interaction -->
-    @if (isAdult() === null) {
-      <p class="text-sm text-error">Indiquez si l'élève est majeur.</p>
+    @if (form.controls.isAdult.invalid && form.controls.isAdult.touched) {
+      <p id="is-adult-error" class="text-sm text-error">Indiquez si l'élève est majeur.</p>
     }
   </fieldset>
 
   @if (isAdult() !== null) {
     <!-- Libellé mineur : « Prénom de l'enfant » -->
-    <app-form-field [label]="firstNameLabel()" fieldId="first-name">
+    <app-form-field [label]="firstNameLabel()" fieldId="first-name" [error]="firstNameError()">
       <input
         id="first-name"
         type="text"
@@ -60,7 +60,7 @@
     </app-form-field>
 
     <!-- Libellé mineur : « Email du parent » -->
-    <app-form-field [label]="emailLabel()" fieldId="email">
+    <app-form-field [label]="emailLabel()" fieldId="email" [error]="emailError()">
       <input
         id="email"
         type="email"
@@ -89,9 +89,11 @@
         >
       </span>
     </label>
-    <p id="consent-error" class="text-sm text-error">
-      Acceptez la politique de confidentialité pour continuer.
-    </p>
+    @if (form.controls.consent.invalid && form.controls.consent.touched) {
+      <p id="consent-error" class="text-sm text-error">
+        Acceptez la politique de confidentialité pour continuer.
+      </p>
+    }
   </div>
 </form>
 

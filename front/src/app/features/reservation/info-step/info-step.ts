@@ -56,4 +56,29 @@ export class InfoStep {
     );
     void this.router.navigateByUrl('/reserver/recapitulatif');
   }
+
+  protected emailError(): string | null {
+    const email = this.form.controls.email;
+    if (!email.touched) {
+      return null;
+    }
+    if (email.hasError('required')) {
+      return 'Saisissez une adresse email.';
+    }
+    if (email.hasError('email')) {
+      return 'Saisissez une adresse email valide, par exemple nom@exemple.fr.';
+    }
+    return null;
+  }
+
+  protected firstNameError(): string | null {
+    const firstName = this.form.controls.firstName;
+    if (!firstName.touched) {
+      return null;
+    }
+    if (firstName.hasError('required')) {
+      return 'Saisissez un prénom.';
+    }
+    return null;
+  }
 }
