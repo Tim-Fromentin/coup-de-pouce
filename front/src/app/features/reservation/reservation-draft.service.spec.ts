@@ -42,7 +42,31 @@ describe('ReservationDraftService', () => {
     draft.selectSlot(SLOT);
     expect(draft.reachableStepIndex()).toBe(3);
     draft.selectIsAdult(false);
+    expect(draft.reachableStepIndex()).toBe(3);
+    draft.saveStudentInfo(false, 'Léa', 'parent@example.com', true);
     expect(draft.reachableStepIndex()).toBe(4);
+  });
+
+  it('garde le majeur ou non, le prénom et l’email de l’élève', () => {
+    const draft = createService();
+
+    draft.saveStudentInfo(true, 'Léa', 'lea@example.com', true);
+
+    expect(draft.isAdult()).toBe(true);
+    expect(draft.firstName()).toBe('Léa');
+    expect(draft.email()).toBe('lea@example.com');
+    expect(draft.consent()).toBe(true);
+  });
+
+  it('bloque le récapitulatif tant que la politique de confidentialité n’est pas acceptée', () => {
+    const draft = createService();
+    draft.selectLevel(CP);
+    draft.selectSubject(MATHS);
+    draft.selectSlot(SLOT);
+
+    draft.saveStudentInfo(true, 'Léa', 'lea@example.com', false);
+
+    expect(draft.reachableStepIndex()).toBe(3);
   });
 
   it('efface la matière et le créneau quand on change de niveau, mais garde le majeur ou non', () => {

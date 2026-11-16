@@ -2,10 +2,109 @@
 
 <h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Récapitulatif</h1>
 
+<p class="mt-2 text-base-content/80">Vérifiez les informations avant de réserver.</p>
+
+<section
+  aria-labelledby="course-title"
+  class="mt-6 max-w-xl rounded-box border border-base-300 bg-base-100 p-5 shadow-sm"
+>
+  <h2 id="course-title" class="text-xl font-bold">Le cours</h2>
+  <dl class="mt-4 divide-y divide-base-300">
+    <div class="flex items-start justify-between gap-4 py-3">
+      <div>
+        <dt class="text-sm text-base-content/70">Niveau</dt>
+        <dd class="font-semibold">{{ reservation.level()?.name }}</dd>
+      </div>
+      <a routerLink="/reserver/niveau" class="link text-sm" aria-label="Modifier le niveau"
+        >Modifier</a
+      >
+    </div>
+    <div class="flex items-start justify-between gap-4 py-3">
+      <div>
+        <dt class="text-sm text-base-content/70">Matière</dt>
+        <dd class="font-semibold">{{ reservation.subject()?.name }}</dd>
+      </div>
+      <a routerLink="/reserver/matiere" class="link text-sm" aria-label="Modifier la matière"
+        >Modifier</a
+      >
+    </div>
+    <div class="flex items-start justify-between gap-4 py-3">
+      <div>
+        <dt class="text-sm text-base-content/70">Date et heure</dt>
+        <dd class="font-semibold">{{ formatDate(reservation.slot()) }}</dd>
+        <dt class="mt-3 text-sm text-base-content/70">Lieu</dt>
+        <dd class="font-semibold">{{ reservation.slot()?.location.name }}</dd>
+        <dd class="text-sm text-base-content/80">
+          {{ reservation.slot()?.location.address }}, {{ reservation.slot()?.location.postalCode }}
+          {{ reservation.slot()?.location.city }}
+        </dd>
+      </div>
+      <a
+        routerLink="/reserver/creneau"
+        class="link text-sm"
+        aria-label="Modifier la date, l'heure et le lieu"
+        >Modifier</a
+      >
+    </div>
+  </dl>
+</section>
+
+<section
+  aria-labelledby="student-title"
+  class="mt-4 max-w-xl rounded-box border border-base-300 bg-base-100 p-5 shadow-sm"
+>
+  <div class="flex items-start justify-between gap-4">
+    <h2 id="student-title" class="text-xl font-bold">L'élève</h2>
+    <a
+      routerLink="/reserver/infos"
+      class="link text-sm"
+      aria-label="Modifier les informations sur l'élève"
+      >Modifier</a
+    >
+  </div>
+  <dl class="mt-4 divide-y divide-base-300">
+    <div class="py-3">
+      <dt class="text-sm text-base-content/70">{{ firstNameLabel() }}</dt>
+      <dd class="font-semibold">{{ reservation.firstName() }}</dd>
+    </div>
+    <div class="py-3">
+      <dt class="text-sm text-base-content/70">{{ emailLabel() }}</dt>
+      <dd class="font-semibold break-all">{{ reservation.email() }}</dd>
+    </div>
+  </dl>
+</section>
+
+<p class="mt-4 max-w-xl text-sm text-base-content/80">
+  Un email de validation vous sera envoyé à cette adresse. La réservation n'est confirmée qu'après
+  avoir cliqué sur le lien qu'il contient.
+</p>
+
+<!-- Erreur 409 : créneau pris entre-temps -->
+@if (isSlotTaken()) {
+  <div role="alert" class="mt-6 max-w-xl alert alert-warning">
+    <span>Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre.</span>
+  </div>
+  <a routerLink="/reserver/creneau"> Choisir un autre créneau </a>
+}
+<!-- Autre erreur -->
+@else if (errorMessage()) {
+  <div role="alert" class="mt-6 max-w-xl alert alert-error">
+    <span>{{ errorMessage() }}</span>
+  </div>
+}
 <app-bottom-actions [withBackButton]="true">
-  <a
+  <!-- Pendant l'envoi : bouton désactivé, texte « Envoi en cours… » et spinner -->
+  <button
+    type="button"
     class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
-    routerLink="/reserver/verifiez-vos-emails"
-    >Réserver ce cours</a
+    [disabled]="isSubmitting()"
+    (click)="submit()"
   >
+    @if (isSubmitting()) {
+      <span class="loading loading-spinner loading-sm"></span>
+      Envoi en cours…
+    } @else {
+      Réserver ce cours
+    }
+  </button>
 </app-bottom-actions>
