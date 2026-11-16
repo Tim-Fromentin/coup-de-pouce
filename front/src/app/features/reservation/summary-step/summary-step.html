@@ -80,19 +80,31 @@
 </p>
 
 <!-- Erreur 409 : créneau pris entre-temps -->
-<div role="alert" class="mt-6 max-w-xl alert alert-warning">
-  <span>Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre.</span>
-</div>
-
+@if (isSlotTaken()) {
+  <div role="alert" class="mt-6 max-w-xl alert alert-warning">
+    <span>Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre.</span>
+  </div>
+  <a routerLink="/reserver/creneau"> Choisir un autre créneau </a>
+}
 <!-- Autre erreur -->
-<div role="alert" class="mt-6 max-w-xl alert alert-error">
-  <span>La réservation n'a pas pu être envoyée. Réessayez dans quelques instants.</span>
-</div>
-
+@else if (errorMessage()) {
+  <div role="alert" class="mt-6 max-w-xl alert alert-error">
+    <span>{{ errorMessage() }}</span>
+  </div>
+}
 <app-bottom-actions [withBackButton]="true">
   <!-- Pendant l'envoi : bouton désactivé, texte « Envoi en cours… » et spinner -->
-  <button type="button" class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8">
-    <span class="loading loading-spinner loading-sm"></span>
-    Réserver ce cours
+  <button
+    type="button"
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    [disabled]="isSubmitting()"
+    (click)="submit()"
+  >
+    @if (isSubmitting()) {
+      <span class="loading loading-spinner loading-sm"></span>
+      Envoi en cours…
+    } @else {
+      Réserver ce cours
+    }
   </button>
 </app-bottom-actions>
