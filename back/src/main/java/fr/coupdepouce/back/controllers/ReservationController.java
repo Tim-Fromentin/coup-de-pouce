@@ -25,8 +25,8 @@ public class ReservationController {
     }
 
     @PostMapping("/confirm")
-    public void confirmReservation(@Valid @RequestBody ConfirmReservationRequest request){
-        reservationService.confirmReservation(request.token());
+    public ReservationSummaryDto confirmReservation(@Valid @RequestBody ConfirmReservationRequest request){
+        return reservationService.confirmReservation(request.token());
     }
 
     @GetMapping("/cancel/{token}")
