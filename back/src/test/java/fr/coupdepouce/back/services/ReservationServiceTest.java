@@ -247,10 +247,36 @@ public class ReservationServiceTest {
             math);
         reservationRepository.save(reservation);
 
-        reservationService.confirmReservation(token);
+        // Donnée témoin : une autre réservation en attente, sur un autre lieu, qui ne doit pas sortir
+        Location gymnase = locationRepository.save(new Location("gymnase", "8 avenue jean jaurès", "41000", "Blois", true));
+        Availability otherAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 28, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 28, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            gymnase
+        ));
+        Reservation witness = new Reservation(true,
+            "Léa",
+            "lea@gmail.com",
+            FIXED_CLOCK.instant(),
+            tokenService.hash("witness-validation-token"),
+            FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
+            "witness-parent-cancel-hash",
+            "witness-volunteer-cancel-hash",
+            otherAvailability,
+            cp,
+            math);
+        reservationRepository.save(witness);
+
+        ReservationSummaryDto reservationSummary = reservationService.confirmReservation(token);
 
         assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
         assertThat(reservation.getConfirmedAt()).isEqualTo(FIXED_CLOCK.instant());
+
+        assertThat(reservationSummary)
+            .extracting(ReservationSummaryDto::level, ReservationSummaryDto::subject, ReservationSummaryDto::startAt)
+            .containsExactly("CP", "Mathématiques", ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneId.of("Europe/Paris")).toInstant());
+        assertThat(reservationSummary.location().name()).isEqualTo("médiathèque");
 
         List<ReservationConfirmedEvent> confirmedEvents = applicationEvents.stream(ReservationConfirmedEvent.class).toList();
         assertThat(confirmedEvents).hasSize(1);
@@ -344,11 +370,16 @@ public class ReservationServiceTest {
 
         reservationRepository.save(reservation);
 
-        reservationService.confirmReservation(token);
-        secondReservationService.confirmReservation(token);
+        ReservationSummaryDto firstSummary = reservationService.confirmReservation(token);
+        ReservationSummaryDto secondSummary = secondReservationService.confirmReservation(token);
 
         assertThat(reservation.getStatus()).isEqualTo("CONFIRMED");
         assertThat(reservation.getConfirmedAt()).isEqualTo(FIXED_CLOCK.instant());
+
+        // Le deuxième clic renvoie le même récapitulatif, sans nouvelle confirmation
+        assertThat(secondSummary).isEqualTo(firstSummary);
+        assertThat(secondSummary.location().name()).isEqualTo("médiathèque");
+        assertThat(applicationEvents.stream(ReservationConfirmedEvent.class)).hasSize(1);
     }
 
     @Test
