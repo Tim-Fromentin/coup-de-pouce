@@ -107,7 +107,7 @@ public class ReservationService {
     }
 
     @Transactional(readOnly = false, noRollbackFor = ExpiredException.class)
-    public void confirmReservation(String token) {
+    public ReservationSummaryDto confirmReservation(String token) {
         String tokenHash = tokenService.hash(token);
 
         String parentCancelToken = tokenService.createToken();
@@ -120,7 +120,7 @@ public class ReservationService {
             throw new NotFoundException("Ce lien de validation n'existe pas.");
         }
         if (reservation.get().getStatus().equals("CONFIRMED")) {
-            return;
+            return ReservationMapper.mapToSummaryDto(reservation.get());
         }
         if (!reservation.get().getStatus().equals("PENDING")) {
             throw new ExpiredException("Ce lien a expiré : le créneau a été libéré, vous pouvez en choisir un autre.");
@@ -153,6 +153,7 @@ public class ReservationService {
             location.getName(),
             locationAddress
         ));
+        return ReservationMapper.mapToSummaryDto(reservation.get());
     }
 
     private CancelTokenMatch findReservationDetailByCancelToken(String token) {
