@@ -74,3 +74,39 @@ VALUES ('00000000-0000-0000-0005-000000000001', '00000000-0000-0000-0004-0000000
         date_trunc('day', now()) + interval '12 days 14 hours', date_trunc('day', now()) + interval '12 days 15 hours',
         '00000000-0000-0000-0003-000000000001', false, now() - interval '3 days')
 ON CONFLICT DO NOTHING;
+
+-- Lot de créneaux supplémentaires pour tester le parcours plusieurs fois.
+-- Ajouter un nouveau lot (nouveaux UUID) change le contenu du fichier : Flyway le rejoue
+-- au prochain lancement et seuls les nouveaux créneaux sont insérés, datés à partir de ce jour.
+INSERT INTO availability (id, volunteer_id, start_at, end_at, location_id, active, created_at)
+VALUES ('00000000-0000-0000-0005-000000000011', '00000000-0000-0000-0004-000000000001',
+        date_trunc('day', now()) + interval '1 day 9 hours', date_trunc('day', now()) + interval '1 day 10 hours',
+        '00000000-0000-0000-0003-000000000001', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000012', '00000000-0000-0000-0004-000000000001',
+        date_trunc('day', now()) + interval '2 days 16 hours', date_trunc('day', now()) + interval '2 days 17 hours',
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000013', '00000000-0000-0000-0004-000000000001',
+        date_trunc('day', now()) + interval '3 days 14 hours', date_trunc('day', now()) + interval '3 days 15 hours',
+        '00000000-0000-0000-0003-000000000001', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000014', '00000000-0000-0000-0004-000000000001',
+        date_trunc('day', now()) + interval '5 days 15 hours', date_trunc('day', now()) + interval '5 days 16 hours',
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0004-000000000002',
+        date_trunc('day', now()) + interval '1 day 15 hours', date_trunc('day', now()) + interval '1 day 16 hours',
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000016', '00000000-0000-0000-0004-000000000002',
+        date_trunc('day', now()) + interval '3 days 16 hours', date_trunc('day', now()) + interval '3 days 17 hours',
+        '00000000-0000-0000-0003-000000000001', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000017', '00000000-0000-0000-0004-000000000002',
+        date_trunc('day', now()) + interval '6 days 9 hours', date_trunc('day', now()) + interval '6 days 10 hours',
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000018', '00000000-0000-0000-0004-000000000003',
+        date_trunc('day', now()) + interval '2 days 14 hours', date_trunc('day', now()) + interval '2 days 15 hours',
+        '00000000-0000-0000-0003-000000000001', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000019', '00000000-0000-0000-0004-000000000003',
+        date_trunc('day', now()) + interval '4 days 15 hours', date_trunc('day', now()) + interval '4 days 16 hours',
+        '00000000-0000-0000-0003-000000000002', true, now() - interval '1 day'),
+       ('00000000-0000-0000-0005-000000000020', '00000000-0000-0000-0004-000000000003',
+        date_trunc('day', now()) + interval '7 days 13 hours', date_trunc('day', now()) + interval '7 days 14 hours',
+        '00000000-0000-0000-0003-000000000001', true, now() - interval '1 day')
+ON CONFLICT DO NOTHING;

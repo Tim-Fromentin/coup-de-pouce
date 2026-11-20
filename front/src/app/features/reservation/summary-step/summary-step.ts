@@ -84,7 +84,6 @@ export class SummaryStep {
     };
     this.reservationService.createReservation(createReservationRequest).subscribe({
       next: () => {
-        this.reservation.clear();
         void this.router.navigateByUrl('/reserver/verifiez-vos-emails');
       },
       error: (error: ApiError) => {

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { SlotLocation } from '../features/reservation/reservation-draft.service';
 
 export interface CreateReservationRequest {
   levelId: string;
@@ -13,11 +14,22 @@ export interface CreateReservationRequest {
   consent: boolean;
 }
 
+export interface ReservationSummary {
+  level: string;
+  subject: string;
+  startAt: string;
+  location: SlotLocation;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private readonly http = inject(HttpClient);
 
   createReservation(request: CreateReservationRequest): Observable<void> {
     return this.http.post<void>(`/api/reservations`, request);
+  }
+
+  confirmReservation(token: string): Observable<ReservationSummary> {
+    return this.http.post<ReservationSummary>(`/api/reservations/confirm`, { token: token });
   }
 }
