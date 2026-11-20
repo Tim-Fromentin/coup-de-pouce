@@ -1,1 +1,122 @@
-<h1>Confirmation de la réservation</h1>
+<!-- État 1 : chargement, pendant l'appel à l'API -->
+@switch (status()) {
+  @case ('loading') {
+    <section class="mx-auto mt-6 max-w-xl text-center lg:mt-0" aria-live="polite">
+      <span class="loading loading-lg loading-spinner text-primary"></span>
+      <p class="mt-4 text-base-content/80">Confirmation de votre réservation…</p>
+    </section>
+  }
+  @case ('confirmed') {
+    <!-- État 2 : réservation confirmée, avec le récapitulatif -->
+    <section class="mx-auto max-w-xl">
+      <div class="text-center">
+        <div
+          class="mx-auto mt-6 flex size-16 items-center justify-center rounded-full bg-success/10 text-success lg:mt-0"
+          aria-hidden="true"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke="currentColor"
+            class="size-8"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl">
+          Réservation confirmée
+        </h1>
+
+        <p class="mt-4 text-base-content/80">
+          Votre cours est réservé. Un email de confirmation vous a été envoyé, avec un lien pour
+          annuler si besoin.
+        </p>
+      </div>
+
+      <section
+        aria-labelledby="course-title"
+        class="mt-6 rounded-box border border-base-300 bg-base-100 p-5 shadow-sm"
+      >
+        <h2 id="course-title" class="text-xl font-bold">Le cours</h2>
+        <dl class="mt-4 divide-y divide-base-300">
+          <div class="py-3">
+            <dt class="text-sm text-base-content/70">Niveau</dt>
+            <dd class="font-semibold">{{ summary()?.level }}</dd>
+          </div>
+          <div class="py-3">
+            <dt class="text-sm text-base-content/70">Matière</dt>
+            <dd class="font-semibold">{{ summary()?.subject }}</dd>
+          </div>
+          <div class="py-3">
+            <dt class="text-sm text-base-content/70">Date et heure</dt>
+            @if (summary(); as reservation) {
+              <dd class="font-semibold">{{ formatDate(reservation.startAt) }}</dd>
+            }
+          </div>
+          <div class="py-3">
+            <dt class="text-sm text-base-content/70">Lieu</dt>
+            <dd class="font-semibold">{{ summary()?.location.name }}</dd>
+            <dd class="text-sm text-base-content/80">
+              {{ summary()?.location.address }}, {{ summary()?.location.postalCode }}
+              {{ summary()?.location.city }}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="mt-8 text-center">
+        <a [routerLink]="" class="btn btn-ghost">Retour à l'accueil</a>
+      </div>
+    </section>
+  }
+  @case ('expired') {
+    <!-- État 3 : lien expiré (réponse 410) -->
+    <section class="mx-auto max-w-xl text-center">
+      <div
+        class="mx-auto mt-6 flex size-16 items-center justify-center rounded-full bg-warning/10 text-warning lg:mt-0"
+        aria-hidden="true"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.8"
+          stroke="currentColor"
+          class="size-8"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+          />
+        </svg>
+      </div>
+
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl">Lien expiré</h1>
+
+      <p class="mt-4 text-base-content/80">
+        Ce lien n'est plus valable : le créneau a été libéré. Vous pouvez en choisir un autre.
+      </p>
+
+      <a routerLink="/reserver/niveau" class="btn mt-8 btn-primary">Choisir un autre créneau</a>
+    </section>
+  }
+  @default {
+    <!-- État 4 : message neutre (lien inconnu, déjà annulé, ou erreur) -->
+
+    <section class="mx-auto max-w-xl text-center">
+      <h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
+        Lien non valable
+      </h1>
+
+      <div role="alert" class="mt-6 alert text-center">
+        <span>Ce lien ne permet pas de confirmer une réservation. Vérifiez qu'il est complet.</span>
+      </div>
+
+      <a [routerLink]="" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
+    </section>
+  }
+}
