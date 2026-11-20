@@ -1,5 +1,20 @@
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## Projet
+
+- `src/app/core/` : services d'API (`LevelService`, `SubjectService`, `SlotService`, `ReservationService`), `errorInterceptor`, `ApiError`, `layout/`.
+- `src/app/features/` : parcours (`reservation/` pour les étapes et `ReservationDraftService`, annulation).
+- `src/app/pages/` : pages simples (`home`, `legal-notice`, `privacy-policy`).
+- `src/app/shared/` : petits composants réutilisés (`bottom-actions`, `form-field`, `loading-indicator`, `reservation-steps`).
+- Appels API : URL relative `/api/...`, envoyée au back (`localhost:8081`) par `src/proxy.conf.json`.
+- Erreurs : `errorInterceptor` transforme toute erreur HTTP en `ApiError` (`status` + message en français à afficher tel quel). Les composants n'analysent jamais `HttpErrorResponse` eux-mêmes.
+- Brouillon de réservation : `ReservationDraftService` (signal + `sessionStorage`). `reservationStepGuard` empêche d'ouvrir une étape pas encore atteignable.
+- Design : la référence est la **V2** de la maquette (https://claude.ai/artifact/J4PdCjSC5ZiPtqKbagvXN3, fichiers `project/Main-V2.dc.html` et `project/Main-Desktop-V2.dc.html`). La relire avec l'outil Artifact avant de faire le HTML d'un écran, car elle évolue. Résumé dans `docs/CONTEXTE.md`, section Design. Le thème actuel de `styles.css` est encore provisoire et ne suit pas la V2.
+- Style : Tailwind 4 + daisyUI 5, thème unique `coupdepouce` dans `src/styles.css`. Uniquement les classes du thème (`btn-primary`, `bg-base-200`…), jamais de couleur en dur. Police Inter embarquée (pas de Google Fonts, RGPD).
+- URL et titres de page en français (`/reserver/niveau`, « Choisir le niveau · Coup de pouce ») ; code en anglais.
+- Tests : Vitest + jsdom, un `.spec.ts` à côté de chaque fichier, libellés des `it` en français. Voir la skill `new-screen` (étape 7) pour les providers à mettre.
+- Nouvel écran : suivre la skill `new-screen`.
+
 ## TypeScript Best Practices
 
 - Use strict type checking
