@@ -7,7 +7,10 @@ disable-model-invocation: true
 # Finir une issue
 
 1. **Vérifier l'issue** : `gh issue view <n>`. Chaque case et le « Terminé quand » doivent être couverts. Signaler ce qui manque au lieu de continuer.
-2. **Tests** : `.\mvnw.cmd test` depuis `back/` (Docker démarré) et, si le front a changé, `npm test -- --watch=false` depuis `front/`. S'ils échouent, s'arrêter et montrer l'erreur.
+2. **Tests**, front et back :
+   - vérifier que chaque fichier ajouté ou modifié par l'issue a ses tests (`.spec.ts` côté front, test Testcontainers côté back), avec les cas listés dans `CLAUDE.md` (section Git). S'il en manque, lister les cas manquants et s'arrêter : Tim les écrit, sauf s'il dit « fais-le » ;
+   - lancer `.\mvnw.cmd test` depuis `back/` (Docker démarré), puis `npm test -- --watch=false`, `npm run lint`, `npm run format:check` et `npm run build` depuis `front/`. Le hook de push refait ces vérifications, mais les lancer ici montre les erreurs plus tôt ;
+   - si une étape échoue, s'arrêter et montrer l'erreur.
 3. **État Git** : `git status` propre. Tous les commits ont un préfixe (`feat:`, `fix:`, `test:`, `chore:`, `build:`, `style:`), `Refs #<n>` dans le corps et aucune mention de Claude.
 4. **Push** : `git push -u origin <branche>`. Jamais de force push.
 5. **PR** vers `develop` : `gh pr create --base develop`.

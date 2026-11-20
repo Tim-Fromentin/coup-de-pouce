@@ -44,6 +44,12 @@ Les messages d'erreur sont en français et vouvoient l'utilisateur.
 - Branches `feat/<n>-<sujet>` (ou `fix/`, `chore/`) créées depuis `develop`. PR vers `develop`.
 - Commits : `feat:`, `fix:`, `test:`, `chore:`, `build:`, `style:` + titre en anglais. Corps avec `Refs #<n>`.
 - La PR se termine par `Closes #<n>`. Merge avec `--merge`, pas de squash.
+- Avant chaque push, les tests couvrent ce qui a été développé, front et back, pour une app la plus sûre possible :
+  - front : chaque composant, service, guard et interceptor a son `.spec.ts` ;
+  - back : chaque endpoint a son test Testcontainers ;
+  - cas à couvrir : le cas normal, chaque erreur API (400, 404, 409, 410, réseau coupé), les entrées vides, invalides ou trop longues, l'accès direct à une étape interdite, et aucune donnée qui sort alors qu'elle ne doit pas ;
+  - s'il en manque, Claude liste les cas manquants (noms des `describe` / `it`, ou des méthodes de test). Tim les écrit, sauf s'il dit « fais-le ».
+- Le hook `.claude/hooks/pre-push-checks.sh` bloque tout `git push` de Claude si les tests back, les tests front, le lint, le format ou le build échouent.
 - Pas de force push.
 - Aucun co-auteur ni mention de Claude dans les commits et les PR.
 
