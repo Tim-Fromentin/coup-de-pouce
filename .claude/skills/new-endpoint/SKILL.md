@@ -23,4 +23,4 @@ Suivre les étapes dans l'ordre. Une étape = un commit (`feat:` ou `test:`, cor
    - Arrange / Act / Assert, AssertJ.
    - Au moins une donnée témoin qui ne doit pas sortir.
    - `Clock.fixed` si le résultat dépend de la date.
-8. **Vérifier** : `.\mvnw.cmd test` depuis `back/`, puis l'appel dans Swagger (http://localhost:8081/swagger-ui.html) avec le seed de dev.
+8. **Vérifier** : `.\mvnw.cmd test` depuis `back/`, puis l'appel dans Scalar (http://localhost:8081/scalar) avec le seed de dev.
