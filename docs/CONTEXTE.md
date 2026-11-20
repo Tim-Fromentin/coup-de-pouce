@@ -72,14 +72,14 @@ Accueil → Niveau → Matière → Créneau (date + heure) → Infos → Récap
 - Spring Data JPA, PostgreSQL, Flyway (migrations)
 - Spring Security avec `oneTimeTokenLogin` (lien magique) : phase 2 seulement
 - Spring Mail + Thymeleaf (emails), `@Scheduled` (expiration des réservations non validées, purge à 3 mois)
-- Bucket4j (limitation de débit), Cloudflare Turnstile plus tard si besoin
-- springdoc-openapi (Swagger), erreurs au format `ProblemDetail`
+- Bucket4j (limitation de débit) : prévu, **pas encore en place** ; Cloudflare Turnstile plus tard si besoin
+- springdoc-openapi (spec `/v3/api-docs`) + Scalar (doc `/scalar`), en profil `dev` uniquement ; erreurs au format `ProblemDetail`
 
 ### Front-end
-- Angular (composants standalone, signals)
-- Tailwind CSS + daisyUI : thème de l'association et thème neutre
-- Client d'API généré depuis l'OpenAPI avec `ng-openapi-gen`
-- Proxy `/api` en développement, PWA
+- Angular 22 (composants standalone, signals), tests Vitest
+- Tailwind CSS 4 + daisyUI 5 : un seul thème `coupdepouce`, provisoire, dans `front/src/styles.css` (à aligner sur la maquette V2) ; thème neutre plus tard
+- Services d'API écrits à la main dans `front/src/app/core/` (pas de client généré pour l'instant)
+- Proxy `/api` en développement ; PWA plus tard
 
 ### Dev local
 - Docker Compose : PostgreSQL et Mailpit (pour lire les emails envoyés en dev)
@@ -98,8 +98,17 @@ Accueil → Niveau → Matière → Créneau (date + heure) → Infos → Récap
 
 ## 8. Design
 
-- Maquette cliquable (style « surligneur sur cahier », bleu marine + jaune
-  fluo) : https://claude.ai/artifact/J4PdCjSC5ZiPtqKbagvXN3
+- Maquette cliquable : https://claude.ai/artifact/J4PdCjSC5ZiPtqKbagvXN3
+  - **V2 « plus de peps » : la référence** (`Main-V2` mobile, `Main-Desktop-V2`
+    desktop). Fond crème `#FFF0D1`, texte bleu marine `#14213D`, style
+    « autocollant » (bordure 2 px marine, ombre pleine 4 px), bouton principal
+    corail `#FF6B4A`, une couleur par cycle (primaire corail, collège turquoise
+    `#19B3A6`, lycée lilas `#9B8CFF`) et par matière, barre d'étapes
+    multicolore. Polices : Bricolage Grotesque (titres) et Atkinson
+    Hyperlegible (texte), à embarquer dans l'appli (pas de Google Fonts, RGPD).
+  - V1 « sobre » (bleu marine + jaune fluo) : remplacée par la V2. Ses écrans
+    d'erreur, de chargement et ses emails restent la référence tant qu'ils
+    n'ont pas de version V2.
 - Maquette basse fidélité sur Figma (page « low fidelity »). Points relevés à
   la relecture : rendre la barre de progression cohérente, agrandir boutons et champs, placer le récap avant la
   validation, ajouter l'écran de confirmation, corriger la signature et les
@@ -118,7 +127,14 @@ Accueil → Niveau → Matière → Créneau (date + heure) → Infos → Récap
 
 ## 10. Points encore ouverts
 
-- Décisions à valider avec l'association (ticket #1) : ajout des bénévoles réservé aux
-  admins, réservation par un mineur seul, visio, hébergeur, limites anti-spam.
-- Deux jetons d'annulation (parent et bénévole) au lieu d'un seul, à reporter
-  dans le dictionnaire de données (voir #4).
+- Réponses de l'association (ticket #1, notées sur la maquette) : bénévoles ajoutés par
+  l'admin uniquement, après vérification ; mineurs : ce sont les parents qui
+  réservent ; hébergement et nom de domaine au nom de l'asso, financés par
+  elle ; pas de visio, chaque créneau a un lieu ; limites anti-spam fixées par
+  Tim.
+- Encore ouvert : durée des cours (1 h pour tous ?), un élève par cours ou
+  petits groupes, logo et couleurs officielles, textes légaux (responsable,
+  contact), qui valide le design côté association.
+- Deux jetons d'annulation (parent et bénévole) : faits dans le schéma
+  (`V1__initial_schema.sql`), à reporter dans le dictionnaire de données sur
+  Notion.
