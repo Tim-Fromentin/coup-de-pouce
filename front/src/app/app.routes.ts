@@ -58,7 +58,7 @@ export const routes: Routes = [
     path: 'reservation/annuler',
     title: 'Annulation du cours · Coup de pouce',
     loadComponent: () =>
-      import('./features/annulation/cancellation/cancellation').then((m) => m.Cancellation),
+      import('./features/cancellation/cancellation/cancellation').then((m) => m.Cancellation),
   },
   {
     path: 'donnees-personnelles',

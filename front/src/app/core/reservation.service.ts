@@ -32,4 +32,12 @@ export class ReservationService {
   confirmReservation(token: string): Observable<ReservationSummary> {
     return this.http.post<ReservationSummary>(`/api/reservations/confirm`, { token: token });
   }
+
+  cancelReservation(token: string): Observable<void> {
+    return this.http.post<void>(`/api/reservations/cancel`, { token: token });
+  }
+
+  cancelSummaryUrl(token: string): string {
+    return `/api/reservations/cancel/${encodeURIComponent(token)}`;
+  }
 }
