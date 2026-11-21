@@ -110,10 +110,16 @@ export class SlotStep {
 
     this.slotService.getSlots(level.id, subject.id, from, to).subscribe({
       next: (result) => {
+        if (month.getTime() !== this.displayedMonth().getTime()) {
+          return;
+        }
         this.slots.set(result);
         this.isLoading.set(false);
       },
       error: (error: ApiError) => {
+        if (month.getTime() !== this.displayedMonth().getTime()) {
+          return;
+        }
         this.errorMessage.set(error.message);
         this.isLoading.set(false);
       },
