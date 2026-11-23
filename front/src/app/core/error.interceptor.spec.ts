@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import {
   errorInterceptor,
   INVALID_REQUEST_MESSAGE,
+  TOO_MANY_REQUESTS_MESSAGE,
   UNEXPECTED_MESSAGE,
   UNREACHABLE_MESSAGE,
 } from './error.interceptor';
@@ -62,6 +63,14 @@ describe('errorInterceptor', () => {
     respondWith(404, { status: 404, title: 'Not Found' });
 
     expect(received()?.message).toBe(UNEXPECTED_MESSAGE);
+  });
+
+  it('renvoie le message de limite atteinte pour un 429', () => {
+    const received = requestError();
+
+    respondWith(429, { status: 429, title: 'Too Many Requests' });
+
+    expect(received()?.message).toBe(TOO_MANY_REQUESTS_MESSAGE);
   });
 
   it('renvoie le message de formulaire invalide pour un 400', () => {
