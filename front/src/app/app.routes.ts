@@ -71,5 +71,9 @@ export const routes: Routes = [
     title: 'Mentions légales · Coup de pouce',
     loadComponent: () => import('./pages/legal-notice/legal-notice').then((m) => m.LegalNotice),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'Page introuvable · Coup de pouce',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];

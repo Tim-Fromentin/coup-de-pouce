@@ -95,7 +95,7 @@ export class SlotStep {
     return (date: Date): boolean => !availableDays.has(toCallyDate(date));
   });
 
-  private loadSlots(): void {
+  protected loadSlots(): void {
     const level = this.reservation.level();
     const subject = this.reservation.subject();
     if (!level || !subject) {

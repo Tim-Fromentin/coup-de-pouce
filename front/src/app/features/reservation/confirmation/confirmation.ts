@@ -28,10 +28,13 @@ export class Confirmation {
   private readonly reservationService = inject(ReservationService);
   private readonly reservationDraftService = inject(ReservationDraftService);
 
-  status = signal<'loading' | 'confirmed' | 'expired' | 'invalid'>('loading');
+  status = signal<'loading' | 'confirmed' | 'expired' | 'invalid' | 'error'>('loading');
   summary = signal<ReservationSummary | null>(null);
+  errorMessage = signal<string | null>(null);
 
-  constructor() {
+  protected confirm() {
+    this.status.set('loading');
+    this.errorMessage.set(null);
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
       this.status.set('invalid');
@@ -45,12 +48,20 @@ export class Confirmation {
         this.reservationDraftService.clear();
       },
       error: (error: ApiError) => {
-        this.status.set('invalid');
-        if (error.status === 410) {
+        this.errorMessage.set(error.message);
+        if (error.status === 404 || error.status === 400) {
+          this.status.set('invalid');
+        } else if (error.status === 410) {
           this.status.set('expired');
+        } else {
+          this.status.set('error');
         }
       },
     });
+  }
+
+  constructor() {
+    this.confirm();
   }
 
   protected formatDate(startAt: string): string {

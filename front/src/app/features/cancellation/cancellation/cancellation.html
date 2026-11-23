@@ -75,6 +75,23 @@
       <a routerLink="/" class="btn btn-outline btn-lg">Non, garder le cours</a>
     </div>
   </section>
+} @else if (summaryError(); as error) {
+  <!-- État 3 bis : le récapitulatif n'a pas pu être chargé (back coupé, 500…) -->
+  <section class="mx-auto max-w-xl text-center" aria-labelledby="cancel-error-title">
+    <h1
+      id="cancel-error-title"
+      class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl"
+    >
+      Impossible d'afficher ce cours
+    </h1>
+
+    <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
+      <span>{{ error.message }}</span>
+      <button type="button" class="btn btn-sm" (click)="summary.reload()">Réessayer</button>
+    </div>
+
+    <a routerLink="/" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
+  </section>
 } @else {
   <!-- État 4 : message neutre (lien inconnu, déjà utilisé ou incomplet) -->
   <section class="mx-auto max-w-xl text-center">

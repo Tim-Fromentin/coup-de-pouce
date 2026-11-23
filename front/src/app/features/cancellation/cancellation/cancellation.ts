@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { LoadingIndicator } from '../../../shared/loading-indicator/loading-indicator';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ReservationService, ReservationSummary } from '../../../core/reservation.service';
@@ -32,6 +32,13 @@ export class Cancellation {
   protected readonly summary = httpResource<ReservationSummary>(() =>
     this.token ? this.reservationService.cancelSummaryUrl(this.token) : undefined,
   );
+
+  // Erreur du récapitulatif qui mérite un nouvel essai (back coupé, 500…).
+  // Un 404 veut dire que le lien est mauvais : il reste sur « Lien non valable ».
+  protected readonly summaryError = computed(() => {
+    const error = this.summary.error();
+    return error instanceof ApiError && error.status !== 404 ? error : null;
+  });
 
   protected readonly isCancelled = signal(false);
   protected readonly errorMessage = signal<string | null>(null);

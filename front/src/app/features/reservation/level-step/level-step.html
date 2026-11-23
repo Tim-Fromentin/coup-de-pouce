@@ -7,8 +7,9 @@
 @if (isLoading()) {
   <app-loading-indicator label="Chargement des classes…" />
 } @else if (errorMessage()) {
-  <div role="alert" class="mt-6 alert alert-error">
+  <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
     <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm" (click)="loadLevels()">Réessayer</button>
   </div>
 } @else if (levelsByCycle().length === 0) {
   <p class="mt-6 text-base-content/80">
