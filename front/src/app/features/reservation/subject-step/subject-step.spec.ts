@@ -4,7 +4,11 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SubjectStep } from './subject-step';
 import { ReservationDraftService } from '../reservation-draft.service';
-import { errorInterceptor, UNEXPECTED_MESSAGE } from '../../../core/error.interceptor';
+import {
+  errorInterceptor,
+  UNEXPECTED_MESSAGE,
+  UNREACHABLE_MESSAGE,
+} from '../../../core/error.interceptor';
 
 const SUBJECTS_URL = '/api/levels/level-1/subjects';
 
@@ -94,6 +98,37 @@ describe('SubjectStep', () => {
     expect(page.querySelector('[role="alert"]')?.textContent).toContain(UNEXPECTED_MESSAGE);
     expect(page.querySelector('app-loading-indicator')).toBeNull();
     expect(page.querySelector('[aria-pressed]')).toBeNull();
+  });
+
+  it('affiche « Réessayer » quand le back est injoignable', async () => {
+    await createComponent();
+
+    httpMock
+      .expectOne(SUBJECTS_URL)
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const alert = page.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(UNREACHABLE_MESSAGE);
+    expect(alert?.querySelector('button')?.textContent.trim()).toBe('Réessayer');
+  });
+
+  it('relance le chargement des matières au clic sur « Réessayer »', async () => {
+    await createComponent();
+    httpMock
+      .expectOne(SUBJECTS_URL)
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    const page: HTMLElement = fixture.nativeElement;
+    page.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
+    httpMock.expectOne(SUBJECTS_URL).flush(subjects);
+    await fixture.whenStable();
+
+    expect(findButton('Mathématiques')).toBeTruthy();
+    expect(findButton('Français')).toBeTruthy();
+    expect(page.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('affiche un message et reste sur la page quand on clique sur Continuer sans choisir de matière', async () => {
