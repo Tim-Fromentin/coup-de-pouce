@@ -9,6 +9,9 @@ export const INVALID_REQUEST_MESSAGE =
 export const UNEXPECTED_MESSAGE =
   'Une erreur inattendue est survenue. Merci de réessayer dans quelques instants.';
 
+export const TOO_MANY_REQUESTS_MESSAGE =
+  'Vous avez fait trop de demandes en peu de temps. Merci de patienter quelques minutes avant de réessayer.';
+
 // Statuts dont le detail est écrit en français par notre back
 const STATUSES_WITH_BACK_MESSAGE = [404, 409, 410];
 
@@ -35,6 +38,9 @@ function toApiError(error: unknown): ApiError {
   }
   if (error.status === 400) {
     return new ApiError(400, INVALID_REQUEST_MESSAGE);
+  }
+  if (error.status === 429) {
+    return new ApiError(429, TOO_MANY_REQUESTS_MESSAGE);
   }
   return new ApiError(error.status, UNEXPECTED_MESSAGE);
 }

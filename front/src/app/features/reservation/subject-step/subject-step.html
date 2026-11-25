@@ -5,8 +5,9 @@
 @if (isLoading()) {
   <app-loading-indicator label="Chargement des matières…" />
 } @else if (errorMessage()) {
-  <div role="alert" class="mt-6 alert alert-error">
+  <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
     <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm" (click)="loadSubjects()">Réessayer</button>
   </div>
 } @else if (subjects().length === 0) {
   <div class="mt-6 flex flex-col gap-2 text-base-content/80">

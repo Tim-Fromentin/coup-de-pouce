@@ -38,10 +38,12 @@ export class SubjectStep {
     void this.router.navigateByUrl('/reserver/creneau');
   }
 
-  constructor() {
+  protected loadSubjects() {
     if (!this.levelId) {
       return;
     }
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
     this.subjectService.getSubjects(this.levelId).subscribe({
       next: (result) => {
         this.subjects.set(result);
@@ -52,5 +54,9 @@ export class SubjectStep {
         this.isLoading.set(false);
       },
     });
+  }
+
+  constructor() {
+    this.loadSubjects();
   }
 }

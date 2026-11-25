@@ -68,7 +68,7 @@
       </section>
 
       <div class="mt-8 text-center">
-        <a [routerLink]="" class="btn btn-ghost">Retour à l'accueil</a>
+        <a routerLink="/" class="btn btn-ghost">Retour à l'accueil</a>
       </div>
     </section>
   }
@@ -104,6 +104,24 @@
       <a routerLink="/reserver/niveau" class="btn mt-8 btn-primary">Choisir un autre créneau</a>
     </section>
   }
+  @case ('error') {
+    <!-- État 3 bis : l'API n'a pas répondu, le lien est peut-être bon -->
+    <section class="mx-auto max-w-xl text-center" aria-labelledby="confirm-error-title">
+      <h1
+        id="confirm-error-title"
+        class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl"
+      >
+        Confirmation impossible pour l'instant
+      </h1>
+
+      <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="btn btn-sm" (click)="confirm()">Réessayer</button>
+      </div>
+
+      <a routerLink="/" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
+    </section>
+  }
   @default {
     <!-- État 4 : message neutre (lien inconnu, déjà annulé, ou erreur) -->
 
@@ -116,7 +134,7 @@
         <span>Ce lien ne permet pas de confirmer une réservation. Vérifiez qu'il est complet.</span>
       </div>
 
-      <a [routerLink]="" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
+      <a routerLink="/" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
     </section>
   }
 }

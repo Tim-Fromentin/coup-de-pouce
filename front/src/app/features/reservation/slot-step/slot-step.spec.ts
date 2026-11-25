@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SlotStep } from './slot-step';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ReservationDraftService } from '../reservation-draft.service';
+import { errorInterceptor, UNREACHABLE_MESSAGE } from '../../../core/error.interceptor';
+
+const SLOTS_URL = '/api/levels/1/subjects/2/slots';
 
 describe('SlotStep', () => {
   let component: SlotStep;
@@ -34,7 +37,11 @@ describe('loadSlots', () => {
     sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [SlotStep],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
     }).compileComponents();
 
     const reservation = TestBed.inject(ReservationDraftService);
@@ -94,5 +101,30 @@ describe('loadSlots', () => {
     await fixture.whenStable();
 
     expect(elView.textContent).toContain('Plus de créneau ce mois-ci.');
+  });
+
+  it('affiche « Réessayer » quand le back est injoignable', async () => {
+    http
+      .expectOne((request) => request.url.startsWith(SLOTS_URL))
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    const alert = elView.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(UNREACHABLE_MESSAGE);
+    expect(alert?.querySelector('button')?.textContent.trim()).toBe('Réessayer');
+  });
+
+  it('relance le chargement des créneaux au clic sur « Réessayer »', async () => {
+    http
+      .expectOne((request) => request.url.startsWith(SLOTS_URL))
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    elView.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
+    http.expectOne((request) => request.url.startsWith(SLOTS_URL)).flush([]);
+    await fixture.whenStable();
+
+    expect(elView.textContent).toContain('Plus de créneau ce mois-ci.');
+    expect(elView.querySelector('[role="alert"]')).toBeNull();
   });
 });

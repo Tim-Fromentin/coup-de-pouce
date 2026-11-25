@@ -49,7 +49,9 @@ export class LevelStep {
     void this.router.navigateByUrl('/reserver/matiere');
   }
 
-  constructor() {
+  protected loadLevels() {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
     this.levelService.getLevels().subscribe({
       next: (result) => {
         this.levels.set(result);
@@ -60,5 +62,8 @@ export class LevelStep {
         this.isLoading.set(false);
       },
     });
+  }
+  constructor() {
+    this.loadLevels();
   }
 }

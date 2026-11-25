@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { ReservationSummary } from '../../../core/reservation.service';
 import { Cancellation } from './cancellation';
-import { errorInterceptor } from '../../../core/error.interceptor';
+import { errorInterceptor, UNREACHABLE_MESSAGE } from '../../../core/error.interceptor';
 
 describe('Cancellation', () => {
   let component: Cancellation;
@@ -151,6 +151,33 @@ describe('Cancellation with token', () => {
 
     expect(errorTitle?.textContent).toContain('Lien non valable');
     expect(elView.textContent).not.toContain(backMessage);
+    expect(elView.textContent).not.toContain('Réessayer');
+  });
+
+  it('affiche le message et « Réessayer » si le back est injoignable', async () => {
+    http
+      .expectOne('/api/reservations/cancel/tokenabc')
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    expect(elView.querySelector('h1')?.textContent).toContain("Impossible d'afficher ce cours");
+    expect(elView.querySelector('[role="alert"]')?.textContent).toContain(UNREACHABLE_MESSAGE);
+    expect(elView.textContent).not.toContain('Lien non valable');
+  });
+
+  it('relance le récapitulatif au clic sur « Réessayer » et l’affiche', async () => {
+    http
+      .expectOne('/api/reservations/cancel/tokenabc')
+      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+    await fixture.whenStable();
+
+    elView.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
+    // reload() relance l'appel au prochain cycle de rendu
+    fixture.detectChanges();
+    await openSummary();
+
+    expect(elView.textContent).toContain('Annuler ce cours ?');
+    expect(elView.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('annule le cours et affiche « Le cours est annulé »', async () => {

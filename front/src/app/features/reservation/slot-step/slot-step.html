@@ -65,8 +65,9 @@
 @if (isLoading()) {
   <app-loading-indicator />
 } @else if (errorMessage()) {
-  <div role="alert" class="mt-6 alert alert-error">
+  <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
     <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm" (click)="loadSlots()">Réessayer</button>
   </div>
 } @else if (slots().length === 0) {
   <!-- État vide : aucun créneau dans le mois affiché -->
