@@ -16,5 +16,5 @@ Vous ne pouvez plus venir ? Prévenez la famille en annulant : le créneau ne se
 Je ne peux plus venir : [(${cancelLink})]
 
 --
-Coup de pouce - Soutien scolaire gratuit avec des bénévoles.
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
 Vous recevez cet email car vous êtes inscrit comme bénévole.

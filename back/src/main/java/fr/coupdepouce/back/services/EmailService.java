@@ -16,14 +16,17 @@ public class EmailService {
     private final TemplateEngine templateEngine;
     private final String from;
     private final String frontUrl;
+    private final String instanceName;
 
     public EmailService(JavaMailSender mailSender, TemplateEngine templateEngine,
                         @Value("${app.mail-from}") String from,
-                        @Value("${app.front-url}") String frontUrl) {
+                        @Value("${app.front-url}") String frontUrl,
+                        @Value("${app.instance.name}") String instanceName) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
         this.from = from;
         this.frontUrl = frontUrl;
+        this.instanceName = instanceName;
     }
 
     public void sendValidationEmail(String to, String validationToken) {
@@ -78,6 +81,7 @@ public class EmailService {
     }
 
     private void send(Context context, String template, String to, String emailSubject) {
+        context.setVariable("instanceName", instanceName);
         try {
             String html = templateEngine.process(template, context);
             String text = templateEngine.process(template + ".txt", context);

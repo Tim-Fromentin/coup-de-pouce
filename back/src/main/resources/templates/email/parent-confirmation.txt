@@ -12,6 +12,6 @@ Un empêchement ? Annulez le cours dès que possible : le bénévole sera préve
 Annuler le cours : [(${cancelLink})]
 
 --
-Coup de pouce - Soutien scolaire gratuit avec des bénévoles.
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
 Cet email est envoyé automatiquement, merci de ne pas y répondre.
 Vos données sont supprimées 3 mois après le cours.
