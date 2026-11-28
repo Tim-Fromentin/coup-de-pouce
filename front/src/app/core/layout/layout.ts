@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { Location } from '@angular/common';
+import { InstanceService } from '../instance.service';
 
 const PAGES_WITHOUT_BACK_BUTTON = ['/', '/reservation/confirmer', '/reservation/annuler'];
 
@@ -22,6 +23,8 @@ const RESERVATION_STEPS = [
 export class Layout {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+
+  protected readonly instance = inject(InstanceService).instance;
 
   private readonly currentPath = toSignal(
     this.router.events.pipe(
