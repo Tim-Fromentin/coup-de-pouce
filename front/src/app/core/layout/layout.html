@@ -36,7 +36,7 @@
           aria-hidden="true"
           >C</span
         >
-        <span>Coup de pouce</span>
+        <span>{{ instance.hasValue() ? instance.value().name : '' }}</span>
       </a>
 
       @if (currentStepIndex() >= 0) {

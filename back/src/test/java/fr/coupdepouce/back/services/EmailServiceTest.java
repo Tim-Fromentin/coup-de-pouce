@@ -13,17 +13,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-// La santé du mail (Actuator) a besoin du vrai JavaMailSender : on la coupe, puisqu'il est remplacé par une doublure
 @SpringBootTest(properties = "management.health.mail.enabled=false")
+@TestPropertySource(properties = "app.instance.name=Association test")
 @Import(TestcontainersConfiguration.class)
 public class EmailServiceTest {
 
@@ -65,14 +65,57 @@ public class EmailServiceTest {
                 .contains("http://localhost:4200/reservation/annuler?token=jeton-annulation"));
     }
 
-    // Récupère le message que EmailService a donné à la doublure de JavaMailSender
+    @Test
+    public void emailsContainTheConfiguredInstanceName() throws Exception {
+        sendAllEmails();
+
+        assertThat(allTexts(sentEmail(4)))
+            .hasSize(8)
+            .allSatisfy(text -> assertThat(text)
+                .contains("Association test"));
+    }
+
+    @Test
+    public void emailsDoNotContainTheOldHardcodedName() throws Exception {
+        sendAllEmails();
+
+        assertThat(allTexts(sentEmail(4)))
+            .hasSize(8)
+            .allSatisfy(text -> assertThat(text)
+                .doesNotContain("Coup de pouce"));
+    }
+
+    private void sendAllEmails() {
+        emailService.sendValidationEmail("parent@test.fr", "jeton-confirmation");
+        emailService.sendParentConfirmationEmail("parent@test.fr", "jeton-annulation", "Léa", "CP", "Mathématiques",
+            "samedi 25 octobre 2026 à 14h30", "Médiathèque", "3 rue de la Paix, 41000 Blois");
+        emailService.sendVolunteerConfirmationEmail("benevole@test.fr", "jeton-annulation-benevole", "Alice", "Léa", "CP", "Mathématiques",
+            "samedi 25 octobre 2026 à 14h30", "Médiathèque", "3 rue de la Paix, 41000 Blois");
+        emailService.sendCancellationEmail("benevole@test.fr", "Alice", "PARENT", "CP", "Mathématiques",
+            "samedi 25 octobre 2026 à 14h30", "Médiathèque");
+    }
+
+
     private MimeMessage sentMessage() {
         ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(javaMailSender).send(captor.capture());
         return captor.getValue();
     }
 
-    // Descend dans les parties imbriquées du message et renvoie ses contenus texte (version texte et version HTML)
+    private List<MimeMessage> sentEmail(int count) {
+        ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(javaMailSender, times(count)).send(captor.capture());
+        return captor.getAllValues();
+    }
+
+    private List<String> allTexts(List<MimeMessage> messages) throws Exception {
+        List<String> texts = new ArrayList<>();
+        for (MimeMessage message : messages){
+            texts.addAll(textParts(message));
+        }
+        return texts;
+    }
+
     private List<String> textParts(Part part) throws Exception {
         List<String> texts = new ArrayList<>();
         Object content = part.getContent();

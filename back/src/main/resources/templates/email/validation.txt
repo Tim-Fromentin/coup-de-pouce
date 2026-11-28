@@ -10,5 +10,5 @@ Ce lien est valable 30 minutes. Passé ce délai, le créneau sera proposé à d
 Vous n'êtes pas à l'origine de cette demande ? Ignorez cet email : rien ne sera réservé.
 
 --
-Coup de pouce - Soutien scolaire gratuit avec des bénévoles.
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
 Cet email est envoyé automatiquement, merci de ne pas y répondre.
