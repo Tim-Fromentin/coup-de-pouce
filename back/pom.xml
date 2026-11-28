@@ -17,6 +17,7 @@
 		<java.version>25</java.version>
 		<!-- springdoc 3.x = Spring Boot 4 (la 2.x est pour Boot 3) -->
 		<springdoc.version>3.1.1</springdoc.version>
+		<bucket4j.version>8.22.0</bucket4j.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -56,6 +57,12 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
 			<version>${springdoc.version}</version>
+		</dependency>
+		<!-- Bucket4j : limite de requêtes par IP sur POST /api/reservations (anti-spam) -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>${bucket4j.version}</version>
 		</dependency>
 
 		<dependency>

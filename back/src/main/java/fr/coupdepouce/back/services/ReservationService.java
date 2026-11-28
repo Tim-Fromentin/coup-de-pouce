@@ -6,6 +6,7 @@ import fr.coupdepouce.back.dto.ReservationSummaryDto;
 import fr.coupdepouce.back.entities.*;
 import fr.coupdepouce.back.events.ReservationCancelledEvent;
 import fr.coupdepouce.back.events.ReservationConfirmedEvent;
+import fr.coupdepouce.back.exceptions.TooManyRequestsException;
 import fr.coupdepouce.back.mappers.ReservationMapper;
 import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
@@ -15,6 +16,7 @@ import fr.coupdepouce.back.repositories.AvailabilityRepository;
 import fr.coupdepouce.back.repositories.LevelRepository;
 import fr.coupdepouce.back.repositories.ReservationRepository;
 import fr.coupdepouce.back.repositories.SubjectRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -40,8 +42,9 @@ public class ReservationService {
     private final Clock clock;
     private final TokenService tokenService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final long maxActiveReservationsPerEmail;
 
-    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService, ApplicationEventPublisher applicationEventPublisher) {
+    public ReservationService(LevelRepository levelRepository, SubjectRepository subjectRepository, AvailabilityRepository availabilityRepository, ReservationRepository reservationRepository, Clock clock, TokenService tokenService, ApplicationEventPublisher applicationEventPublisher, @Value("${app.anti-spam.max-active-reservations-per-email}") long maxActiveReservationsPerEmail) {
         this.levelRepository = levelRepository;
         this.subjectRepository = subjectRepository;
         this.availabilityRepository = availabilityRepository;
@@ -49,6 +52,7 @@ public class ReservationService {
         this.clock = clock;
         this.tokenService = tokenService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.maxActiveReservationsPerEmail = maxActiveReservationsPerEmail;
     }
 
     @Transactional(readOnly = false)
@@ -65,6 +69,8 @@ public class ReservationService {
         Instant consentAt = Instant.now(clock);
         Instant validationExpiresAt = now.plus(Duration.of(30, ChronoUnit.MINUTES));
 
+        String normalizedEmail = email.strip().toLowerCase(Locale.ROOT);
+
         String validationToken = tokenService.createToken();
         String parentCancelToken = tokenService.createToken();
         String volunteerCancelToken = tokenService.createToken();
@@ -76,18 +82,26 @@ public class ReservationService {
         Optional<Level> level = levelRepository.findById(levelId);
         Optional<Subject> subject = subjectRepository.findById(subjectId);
         Optional<Availability> availability = availabilityRepository.findOldestFreeAvailability(levelId, subjectId, startAt, locationId, now);
+
         if (level.isEmpty()) {
             throw new NotFoundException("Aucun niveau n'a été trouvé.");
         }
+
+        if (reservationRepository.countActiveByEmail(normalizedEmail, now) >= maxActiveReservationsPerEmail) {
+            throw new TooManyRequestsException("Vous ne pouvez pas faire de nouvelle réservation pour le moment. Vérifiez vos emails ou annulez un cours déjà réservé.");
+        }
+
         if (subject.isEmpty()) {
             throw new NotFoundException("Aucune matière n'a été trouvée.");
         }
+
         if (availability.isEmpty()) {
             throw new ConflictException("Ce créneau vient d'être pris, choisissez-en un autre.");
         }
+
         Reservation reservation = new Reservation(isAdult,
             firstName,
-            email,
+            normalizedEmail,
             consentAt,
             validationTokenHash,
             validationExpiresAt,

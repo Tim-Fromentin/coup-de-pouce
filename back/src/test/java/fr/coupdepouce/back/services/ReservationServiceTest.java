@@ -9,6 +9,7 @@ import fr.coupdepouce.back.events.ReservationCreatedEvent;
 import fr.coupdepouce.back.exceptions.ConflictException;
 import fr.coupdepouce.back.exceptions.ExpiredException;
 import fr.coupdepouce.back.exceptions.NotFoundException;
+import fr.coupdepouce.back.exceptions.TooManyRequestsException;
 import fr.coupdepouce.back.repositories.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,11 +66,13 @@ public class ReservationServiceTest {
     private static final Clock ONE_SECOND_LATER = Clock.fixed(Instant.parse("2026-10-01T00:00:01Z"), ZoneOffset.UTC);
     private static final Clock ONE_HOUR_LATER_CLOCK = Clock.fixed(Instant.parse("2026-10-01T01:00:00Z"), ZoneOffset.UTC);
 
+    private static final long MAX_ACTIVE_RESERVATIONS_PER_EMAIL = 2;
+
 
     @Test
     public void reserveFreeSlotCreatesPendingReservation() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
 
         Level cp = levelRepository
@@ -116,7 +119,7 @@ public class ReservationServiceTest {
     @Test
     public void secondReservationOnSameSlotIsRejected() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
 
         Level cp = levelRepository
@@ -163,8 +166,8 @@ public class ReservationServiceTest {
     @Test
     public void expiredPendingReservationFreesTheSlot() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
-        ReservationService oneHourLaterReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_HOUR_LATER_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
+        ReservationService oneHourLaterReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_HOUR_LATER_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
 
         Level cp = levelRepository
@@ -212,7 +215,7 @@ public class ReservationServiceTest {
     public void confirmWithValidLinkConfirmsReservation() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -289,7 +292,7 @@ public class ReservationServiceTest {
     public void confirmWithUnknownLinkIsRejected() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -333,8 +336,8 @@ public class ReservationServiceTest {
     public void confirmTwiceKeepsTheFirstConfirmation() {
 
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
-        ReservationService secondReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_SECOND_LATER, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
+        ReservationService secondReservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, ONE_SECOND_LATER, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -385,7 +388,7 @@ public class ReservationServiceTest {
     @Test
     public void confirmCancelledReservationIsRejected() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -429,7 +432,7 @@ public class ReservationServiceTest {
     @Test
     public void cancelSummaryReturnsTheReservationDetails() {
         TokenService tokenService = new TokenService();
-        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher);
+        ReservationService reservationService = new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, tokenService, applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
 
         Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
 
@@ -604,8 +607,121 @@ public class ReservationServiceTest {
         assertThat(witness.getStatus()).isEqualTo("CONFIRMED");
     }
 
+    @Test
+    public void reserveIsRejectedWhenEmailHasTooManyActiveReservations() {
+        ReservationService reservationService = newReservationService();
+        Level cp = levelRepository.findById(UUID.fromString("00000000-0000-0000-0001-000000000001")).orElseThrow();
+        Subject math = subjectRepository.findById(UUID.fromString("00000000-0000-0000-0002-000000000001")).orElseThrow();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "médiathèque", 25), "leo-parent-cancel-1", "leo-volunteer-cancel-1");
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "gymnase", 28), "leo-parent-cancel-2", "leo-volunteer-cancel-2");
+        Availability freeAvailability = saveAvailability(john, "bibliothèque", 27);
+
+        assertThatThrownBy(() -> reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léo", "leo@gmail.com"))
+            .isInstanceOf(TooManyRequestsException.class);
+        reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léa", "lea@gmail.com");
+
+        assertThat(reservationRepository.findAll())
+            .extracting(Reservation::getEmail, Reservation::getStatus)
+            .containsExactlyInAnyOrder(
+                tuple("leo@gmail.com", "CONFIRMED"),
+                tuple("leo@gmail.com", "CONFIRMED"),
+                tuple("lea@gmail.com", "PENDING")
+            );
+        assertThat(applicationEvents.stream(ReservationCreatedEvent.class))
+            .extracting(ReservationCreatedEvent::email)
+            .containsExactly("lea@gmail.com");
+    }
+
+    @Test
+    public void reserveCountsEmailRegardlessOfCaseAndSpaces() {
+        ReservationService reservationService = newReservationService();
+        Level cp = levelRepository.findById(UUID.fromString("00000000-0000-0000-0001-000000000001")).orElseThrow();
+        Subject math = subjectRepository.findById(UUID.fromString("00000000-0000-0000-0002-000000000001")).orElseThrow();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "médiathèque", 25), "leo-parent-cancel-1", "leo-volunteer-cancel-1");
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "gymnase", 28), "leo-parent-cancel-2", "leo-volunteer-cancel-2");
+        Availability freeAvailability = saveAvailability(john, "bibliothèque", 27);
+
+        assertThatThrownBy(() -> reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léo", " Leo@Gmail.com "))
+            .isInstanceOf(TooManyRequestsException.class);
+        reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léa", "lea@gmail.com");
+
+        assertThat(reservationRepository.findAll())
+            .extracting(Reservation::getEmail, Reservation::getStatus)
+            .containsExactlyInAnyOrder(
+                tuple("leo@gmail.com", "CONFIRMED"),
+                tuple("leo@gmail.com", "CONFIRMED"),
+                tuple("lea@gmail.com", "PENDING")
+            );
+        assertThat(applicationEvents.stream(ReservationCreatedEvent.class))
+            .extracting(ReservationCreatedEvent::email)
+            .containsExactly("lea@gmail.com");
+    }
+
+    @Test
+    public void cancelledReservationsDoNotCountTowardsEmailLimit() {
+        ReservationService reservationService = newReservationService();
+        Level cp = levelRepository.findById(UUID.fromString("00000000-0000-0000-0001-000000000001")).orElseThrow();
+        Subject math = subjectRepository.findById(UUID.fromString("00000000-0000-0000-0002-000000000001")).orElseThrow();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "médiathèque", 25), "leo-parent-cancel-1", "leo-volunteer-cancel-1");
+        Reservation cancelledReservation = saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "gymnase", 28), "leo-parent-cancel-2", "leo-volunteer-cancel-2");
+        cancelledReservation.setStatus("CANCELLED");
+        Availability freeAvailability = saveAvailability(john, "bibliothèque", 27);
+
+        reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léo", "leo@gmail.com");
+
+        assertThat(reservationRepository.findAll())
+            .extracting(Reservation::getEmail, Reservation::getStatus)
+            .containsExactlyInAnyOrder(
+                tuple("leo@gmail.com", "CONFIRMED"),
+                tuple("leo@gmail.com", "CANCELLED"),
+                tuple("leo@gmail.com", "PENDING")
+            );
+        assertThat(applicationEvents.stream(ReservationCreatedEvent.class))
+            .extracting(ReservationCreatedEvent::email)
+            .containsExactly("leo@gmail.com");
+    }
+
+    @Test
+    public void pastReservationsDoNotCountTowardsEmailLimit() {
+        ReservationService reservationService = newReservationService();
+        Level cp = levelRepository.findById(UUID.fromString("00000000-0000-0000-0001-000000000001")).orElseThrow();
+        Subject math = subjectRepository.findById(UUID.fromString("00000000-0000-0000-0002-000000000001")).orElseThrow();
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        Location gymnase = locationRepository.save(new Location("gymnase", "8 avenue jean jaurès", "41000", "Blois", true));
+        Availability pastAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 9, 20, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 9, 20, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            gymnase
+        ));
+        saveConfirmedReservation("Léo", "leo@gmail.com", pastAvailability, "leo-parent-cancel-1", "leo-volunteer-cancel-1");
+        saveConfirmedReservation("Léo", "leo@gmail.com", saveAvailability(john, "médiathèque", 25), "leo-parent-cancel-2", "leo-volunteer-cancel-2");
+        Availability freeAvailability = saveAvailability(john, "bibliothèque", 27);
+
+        reservationService.createPendingReservation(cp.getId(), math.getId(), freeAvailability.getStartAt(), freeAvailability.getLocation().getId(), true, "Léo", "leo@gmail.com");
+
+        assertThat(reservationRepository.findAll())
+            .extracting(reservation -> reservation.getAvailability().getLocation().getName(), Reservation::getStatus)
+            .containsExactlyInAnyOrder(
+                tuple("gymnase", "CONFIRMED"),
+                tuple("médiathèque", "CONFIRMED"),
+                tuple("bibliothèque", "PENDING")
+            );
+        assertThat(applicationEvents.stream(ReservationCreatedEvent.class))
+            .extracting(ReservationCreatedEvent::email)
+            .containsExactly("leo@gmail.com");
+    }
+
+
     private ReservationService newReservationService() {
-        return new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, new TokenService(), applicationEventPublisher);
+        return new ReservationService(levelRepository, subjectRepository, availabilityRepository, reservationRepository, FIXED_CLOCK, new TokenService(), applicationEventPublisher, MAX_ACTIVE_RESERVATIONS_PER_EMAIL);
     }
 
     private Availability saveAvailability(Volunteer volunteer, String locationName, int dayOfMonth) {
@@ -626,7 +742,7 @@ public class ReservationServiceTest {
             firstName,
             email,
             FIXED_CLOCK.instant(),
-            tokenService.hash(email + "-validation"),
+            tokenService.hash(parentCancelToken + "-validation"),
             FIXED_CLOCK.instant().plus(30, ChronoUnit.MINUTES),
             tokenService.hash(parentCancelToken),
             tokenService.hash(volunteerCancelToken),
@@ -636,4 +752,6 @@ public class ReservationServiceTest {
         reservation.setStatus("CONFIRMED");
         return reservationRepository.save(reservation);
     }
+
+
 }
