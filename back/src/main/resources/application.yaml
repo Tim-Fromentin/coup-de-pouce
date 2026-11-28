@@ -1,6 +1,8 @@
 # 8081 car le port 8080 est déjà pris par Apache (XAMPP/WAMP) sur ce PC
 server:
   port: ${SERVER_PORT:8081}
+  # Derrière Caddy : l'IP du client est lue dans X-Forwarded-For (sert à la limite de requêtes par IP)
+  forward-headers-strategy: native
 
 spring:
   application:
@@ -33,6 +35,11 @@ spring:
 
 # Adresse du front (liens des emails) et expéditeur des emails
 app:
+  anti-spam:
+    # Nombre maximum de réservations en attente ou à venir par email
+    max-active-reservations-per-email: 2
+    # Nombre maximum de POST /api/reservations par adresse IP et par minute (au-delà : 429)
+    ip-requests-per-minute: 3
   front-url: ${FRONT_URL:http://localhost:4200}
   mail-from: ${MAIL_FROM:no-reply@coupdepouce.local}
   jobs:

@@ -26,6 +26,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
         "where r.availability.id in (select a.id from Availability a where a.startAt < :cutoff)")
     int deleteReservationsWithCourseBefore(@Param("cutoff") Instant cutoff);
 
+    @Query("select count(*) from Reservation r where r.email = :email " +
+        "and r.status in ('PENDING', 'CONFIRMED') and r.availability.startAt > :now")
+    long countActiveByEmail(@Param("email") String email, @Param("now") Instant now);
+
     Optional<Reservation> findByValidationTokenHash(String tokenHash);
 
     Optional<Reservation> findByParentCancelTokenHash(String tokenHash);
