@@ -193,4 +193,111 @@ public class AvailabilityServiceTest {
             .doesNotContain(endDayAvailability.getStartAt());
     }
 
+    @Test
+    public void excludesSlotsOfInactiveVolunteers(){
+        AvailabilityService availabilityService = new AvailabilityService(
+            availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Volunteer jan = volunteerRepository.save(new Volunteer("jan", "doe", "jan@gmail.com", false));
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        volunteerSkillRepository.save(new VolunteerSkill(jan, cp, math));
+        Availability johnAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 23, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 22, 0, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Availability janAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 21, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            jan,
+            mediatheque
+        ));
+
+        List<SlotDto> result = availabilityService.getFreeSlots(
+            cp.getId(),
+            math.getId(),
+            LocalDate.of(2026, 10, 21),
+            LocalDate.of(2026, 10, 22));
+
+        assertThat(result)
+            .extracting(SlotDto::startAt)
+            .containsExactly(johnAvailability.getStartAt())
+            .doesNotContain(janAvailability.getStartAt());
+    }
+
+    @Test
+    public void excludesSlotsOfOtherLevelsAndSubjects() {
+        AvailabilityService availabilityService = new AvailabilityService(
+            availabilityRepository, levelRepository, subjectRepository, FIXED_CLOCK);
+
+        Volunteer john = volunteerRepository.save(new Volunteer("john", "doe", "john@gmail.com", true));
+        Volunteer jan = volunteerRepository.save(new Volunteer("jan", "doe", "jan@gmail.com", true));
+        Volunteer jack = volunteerRepository.save(new Volunteer("jack", "doe", "jack@gmail.com", true));
+        Level cp = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000001"))
+            .orElseThrow();
+
+        Level ce1 = levelRepository
+            .findById(UUID.fromString("00000000-0000-0000-0001-000000000002"))
+            .orElseThrow();
+
+        Subject math = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000001"))
+            .orElseThrow();
+
+        Subject french = subjectRepository
+            .findById(UUID.fromString("00000000-0000-0000-0002-000000000002"))
+            .orElseThrow();
+
+        volunteerSkillRepository.save(new VolunteerSkill(john, cp, math));
+        volunteerSkillRepository.save(new VolunteerSkill(jan, ce1, math));
+        volunteerSkillRepository.save(new VolunteerSkill(jack, cp, french));
+        Location mediatheque = locationRepository.save(new Location("médiathèque", "3 rue charle de gaule", "41000", "Blois", true));
+
+        Availability matchingAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 10, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 21, 11, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            john,
+            mediatheque
+        ));
+
+        Availability otherLevelAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 14, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 21, 15, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            jan,
+            mediatheque
+        ));
+
+        Availability otherSubjectAvailability = availabilityRepository.save(new Availability(
+            ZonedDateTime.of(2026, 10, 21, 16, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            ZonedDateTime.of(2026, 10, 21, 17, 0, 0, 0, ZoneId.of("Europe/Paris")).toInstant(),
+            jack,
+            mediatheque
+        ));
+
+        List<SlotDto> result = availabilityService.getFreeSlots(
+            cp.getId(),
+            math.getId(),
+            LocalDate.of(2026, 10, 21),
+            LocalDate.of(2026, 10, 22));
+
+        assertThat(result)
+            .extracting(SlotDto::startAt)
+            .containsExactly(matchingAvailability.getStartAt())
+            .doesNotContain(otherLevelAvailability.getStartAt(), otherSubjectAvailability.getStartAt());
+    }
+
 }
