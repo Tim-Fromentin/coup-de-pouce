@@ -10,7 +10,7 @@ public record CreateReservationRequest(@NotNull UUID levelId,
                                        @NotNull Instant startAt,
                                        @NotNull UUID locationId,
                                        @NotNull Boolean isAdult,
-                                       @NotBlank String firstName,
+                                       @NotBlank @Size(max = 100) String firstName,
                                        @Email @NotBlank String email,
                                        @AssertTrue boolean consent
 ) {
