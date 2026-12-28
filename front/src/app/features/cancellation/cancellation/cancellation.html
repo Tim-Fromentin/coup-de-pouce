@@ -2,7 +2,7 @@
   <!-- État 3 : cours annulé (testé en premier, car le récapitulatif reste chargé) -->
   <section class="mx-auto max-w-xl text-center">
     <div
-      class="mx-auto mt-6 flex size-16 items-center justify-center rounded-full bg-base-100 lg:mt-0"
+      class="mx-auto mt-6 flex size-16 items-center justify-center rounded-full bg-base-200 lg:mt-0"
       aria-hidden="true"
     >
       <svg
@@ -37,7 +37,7 @@
       Annuler ce cours ?
     </h1>
 
-    <div class="mt-6 rounded-box border border-base-300 bg-base-100 p-5 shadow-sm">
+    <div class="mt-6 rounded-box bg-base-200 p-5">
       <p class="font-bold">{{ summary.value().subject }} · {{ summary.value().level }}</p>
       <p>{{ formatDate(summary.value().startAt) }}</p>
       <p class="text-sm text-base-content/70">

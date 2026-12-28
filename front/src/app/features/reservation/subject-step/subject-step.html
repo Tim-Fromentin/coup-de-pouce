@@ -2,6 +2,8 @@
 
 <h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Quelle matière ?</h1>
 
+<p class="mt-1 text-base-content/80">Matières proposées en {{ reservation.level()?.name }}</p>
+
 @if (isLoading()) {
   <app-loading-indicator label="Chargement des matières…" />
 } @else if (errorMessage()) {
@@ -14,22 +16,23 @@
     <p>Aucun bénévole pour cette classe pour l'instant.</p>
     <p>
       Écrivez-nous à
-      <a class="link link-primary" href="mailto:contact@exemple.fr">contact@exemple.fr</a>, nous
-      vous préviendrons dès qu'un cours sera proposé.
+      <a class="link" href="mailto:contact@exemple.fr">contact@exemple.fr</a>, nous vous
+      préviendrons dès qu'un cours sera proposé.
     </p>
   </div>
 } @else {
-  <div class="mt-6 flex flex-wrap gap-2">
+  <div class="mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
     @for (subject of subjects(); track subject.id) {
       <button
         type="button"
-        class="btn min-h-11 min-w-14 rounded-full px-4 text-base font-normal"
+        class="subject btn h-auto min-h-24 flex-col items-start justify-start gap-1.5 rounded-box p-3.5 text-left text-base font-bold lg:p-4.5"
         [class]="
           reservation.subject()?.id === subject.id
-            ? 'border-2 border-base-content bg-secondary/40'
+            ? 'border-2 border-base-content bg-accent'
             : 'border-base-300 bg-base-100'
         "
         [attr.aria-pressed]="reservation.subject()?.id === subject.id"
+        [attr.data-subject]="subject.name"
         (click)="selectSubject(subject)"
       >
         {{ subject.name }}
@@ -46,9 +49,8 @@
   <button
     type="button"
     class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
-    [class.opacity-60]="!reservation.subject()"
     (click)="continue()"
   >
-    Continuer
+    Voir les créneaux
   </button>
 </app-bottom-actions>

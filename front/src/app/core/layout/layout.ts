@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { Location } from '@angular/common';
 import { InstanceService } from '../instance.service';
+import { ReservationAside } from '../../features/reservation/reservation-aside/reservation-aside';
 
 const PAGES_WITHOUT_BACK_BUTTON = ['/', '/reservation/confirmer', '/reservation/annuler'];
 
@@ -17,7 +18,7 @@ const RESERVATION_STEPS = [
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, ReservationAside],
   templateUrl: './layout.html',
 })
 export class Layout {
@@ -43,6 +44,12 @@ export class Layout {
   protected readonly currentStepIndex = computed(() =>
     RESERVATION_STEPS.findIndex((step) => step.path === this.currentPath()),
   );
+
+  // Pas d'encart sur le récapitulatif, qui affiche déjà tous les choix
+  protected readonly showAside = computed(() => {
+    const index = this.currentStepIndex();
+    return index >= 0 && index < RESERVATION_STEPS.length - 1;
+  });
 
   protected goBack(): void {
     this.location.back();

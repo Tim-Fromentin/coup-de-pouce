@@ -1,5 +1,7 @@
-/* Police Inter, embarquée dans l'appli (pas de Google Fonts, pour le RGPD) */
-@import '@fontsource-variable/inter';
+/* Polices embarquées dans l'appli (pas de Google Fonts, pour le RGPD) */
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
 
 @import 'tailwindcss';
 
@@ -9,7 +11,7 @@
 }
 
 /*
-  Thème par défaut, à adapter à la charte de l'association.
+  Thème de la maquette V1 (« sobre »), à adapter à la charte de l'association.
   Toute l'apparence de l'appli vient de ces variables : les composants n'utilisent
   que les classes du thème (btn-primary, bg-base-200, text-base-content…), jamais de couleur en dur.
 */
@@ -19,40 +21,72 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #f4f4f5;
-  --color-base-300: #e4e4e7;
-  --color-base-content: #18181b;
+  --color-base-200: #f4f6fa;
+  --color-base-300: #e3e6ee;
+  --color-base-content: #14213d;
 
-  --color-primary: #2563eb;
+  --color-primary: #14213d;
   --color-primary-content: #ffffff;
-  --color-secondary: #f59e0b;
-  --color-secondary-content: #1c1917;
-  --color-accent: #0d9488;
-  --color-accent-content: #ffffff;
-  --color-neutral: #3f3f46;
-  --color-neutral-content: #fafafa;
+  --color-secondary: #ffc93c;
+  --color-secondary-content: #14213d;
+  --color-accent: #ffe38a;
+  --color-accent-content: #14213d;
+  --color-neutral: #14213d;
+  --color-neutral-content: #ffffff;
 
-  --color-info: #0284c7;
+  --color-info: #14213d;
   --color-info-content: #ffffff;
-  --color-success: #16a34a;
+  --color-success: #17663d;
   --color-success-content: #ffffff;
-  --color-warning: #d97706;
-  --color-warning-content: #ffffff;
-  --color-error: #dc2626;
+  --color-warning: #ffc93c;
+  --color-warning-content: #14213d;
+  --color-error: #b42318;
   --color-error-content: #ffffff;
 
-  --radius-selector: 1rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.125rem;
 
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
 
-  --border: 1px;
-  --depth: 1;
+  --border: 1.5px;
+  --depth: 0;
   --noise: 0;
 }
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  /* Contour bleu marine : le jaune de la maquette ne se voit pas assez sur le blanc */
+  :focus-visible {
+    outline: 3px solid var(--color-base-content);
+    outline-offset: 2px;
+  }
+}
+
+/* Ajustements de daisyUI, dans « utilities » pour passer devant ses propres règles */
+@layer utilities {
+  .btn-primary,
+  .btn-error {
+    font-family: var(--font-display);
+  }
+
+  .btn-outline {
+    --btn-border: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+  }
+
+  /* Contour assez foncé pour repérer les champs (contraste de 3:1 au moins) */
+  .input,
+  .checkbox {
+    --input-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
 }

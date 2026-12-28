@@ -1,11 +1,17 @@
 <app-reservation-steps [current]="3" />
 
-<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Choisir le créneau</h1>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
+  Choisissez un créneau
+</h1>
+
+<p class="mt-1 text-base-content/80">
+  {{ reservation.subject()?.name }} · {{ reservation.level()?.name }}
+</p>
 
 <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
   <calendar-date
     [isDateDisallowed]="isDayDisallowed()"
-    class="cally rounded-box border border-base-300 bg-base-100 shadow-sm"
+    class="cally rounded-box border border-base-300 bg-base-100 self-center lg:self-start"
     (focusday)="changeMonth($event)"
     [focusedDate]="focusedDate()"
     [value]="selectedDay()"
@@ -38,26 +44,39 @@
     @if (selectedDayLabel(); as label) {
       <section aria-labelledby="selected-day">
         <h2 id="selected-day" class="text-xl font-bold">{{ label }}</h2>
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div class="mt-4 flex max-w-xl flex-col gap-2.5">
           @for (slot of slotsOfSelectedDay(); track slot.startAt + slot.location.id) {
             <button
               type="button"
-              class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box px-4 py-2 font-normal"
+              class="btn h-auto min-h-16 justify-start gap-3 rounded-box px-4 py-2.5 text-left font-normal"
               [class]="
                 isSelected(slot)
-                  ? 'border-2 border-base-content bg-secondary/40'
+                  ? 'border-2 border-base-content bg-accent'
                   : 'border-base-300 bg-base-100'
               "
               [attr.aria-pressed]="isSelected(slot)"
-              [attr.aria-label]="formatHour(slot) + ', ' + slot.location.name"
+              [attr.aria-label]="
+                formatHour(slot) + ', ' + slot.location.name + ', ' + slot.location.address
+              "
               (click)="selectSlot(slot)"
             >
-              <span class="text-base font-semibold">{{ formatHour(slot) }}</span>
-              <span class="text-sm text-base-content/70">{{ slot.location.name }}</span>
+              <span class="min-w-16 font-display text-xl font-extrabold">{{
+                formatHour(slot)
+              }}</span>
+              <span class="flex flex-col">
+                <span class="text-base font-bold">{{ slot.location.name }}</span>
+                <span class="text-sm text-base-content/80">{{ slot.location.address }}</span>
+              </span>
             </button>
           }
         </div>
       </section>
+    } @else if (slots().length > 0) {
+      <p
+        class="rounded-box border border-dashed border-base-content/50 p-6 text-center text-base-content/80"
+      >
+        Choisissez un jour surligné dans le calendrier pour voir les heures.
+      </p>
     }
   </div>
 </div>
@@ -85,7 +104,6 @@
   <button
     type="button"
     class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
-    [class.opacity-60]="!reservation.slot()"
     (click)="continue()"
   >
     Continuer
