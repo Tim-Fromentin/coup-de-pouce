@@ -103,6 +103,25 @@ describe('loadSlots', () => {
     expect(elView.textContent).toContain('Plus de créneau ce mois-ci.');
   });
 
+  it('affiche le mois et l’année sur une ligne, et suit le mois choisi', async () => {
+    const heading = () => elView.querySelector('[slot="heading"]')?.textContent.trim();
+    const calendarDate = elView.querySelector('calendar-date');
+
+    calendarDate?.dispatchEvent(
+      new CustomEvent('focusday', { detail: new Date(Date.UTC(2027, 1, 1)) }),
+    );
+    await fixture.whenStable();
+    expect(heading()).toBe('Février 2027');
+
+    calendarDate?.dispatchEvent(
+      new CustomEvent('focusday', { detail: new Date(Date.UTC(2027, 7, 1)) }),
+    );
+    await fixture.whenStable();
+    expect(heading()).toBe('Août 2027');
+
+    http.match((request) => request.url.startsWith(SLOTS_URL));
+  });
+
   it('affiche « Réessayer » quand le back est injoignable', async () => {
     http
       .expectOne((request) => request.url.startsWith(SLOTS_URL))

@@ -5,90 +5,116 @@
 <p class="mt-2 text-base-content/80">Vérifiez les informations avant de réserver.</p>
 
 <dl class="mt-6 max-w-3xl divide-y divide-base-300 rounded-box border border-base-300">
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">Classe</dt>
-      <dd class="font-bold wrap-anywhere first-letter:uppercase">
-        {{ reservation.level()?.name }}
-      </dd>
-    </div>
-    <a
-      routerLink="/reserver/niveau"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier la classe"
-      >Modifier</a
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">Classe</dt>
+    <dd
+      class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere first-letter:uppercase"
     >
+      {{ reservation.level()?.name }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/niveau"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier la classe"
+        >Modifier</a
+      >
+    </dd>
   </div>
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">Matière</dt>
-      <dd class="font-bold wrap-anywhere first-letter:uppercase">
-        {{ reservation.subject()?.name }}
-      </dd>
-    </div>
-    <a
-      routerLink="/reserver/matiere"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier la matière"
-      >Modifier</a
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">Matière</dt>
+    <dd
+      class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere first-letter:uppercase"
     >
+      {{ reservation.subject()?.name }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/matiere"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier la matière"
+        >Modifier</a
+      >
+    </dd>
   </div>
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">Date et heure</dt>
-      <dd class="font-bold wrap-anywhere first-letter:uppercase">
-        {{ formatDate(reservation.slot()) }}
-      </dd>
-    </div>
-    <a
-      routerLink="/reserver/creneau"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier la date et l'heure"
-      >Modifier</a
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">Date et heure</dt>
+    <dd
+      class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere first-letter:uppercase"
     >
+      {{ formatDate(reservation.slot()) }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/creneau"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier la date et l'heure"
+        >Modifier</a
+      >
+    </dd>
   </div>
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">Lieu</dt>
-      <dd class="font-bold wrap-anywhere first-letter:uppercase">
-        {{ reservation.slot()?.location.name }}, {{ reservation.slot()?.location.address }},
-        {{ reservation.slot()?.location.postalCode }} {{ reservation.slot()?.location.city }}
-      </dd>
-    </div>
-    <a
-      routerLink="/reserver/creneau"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier le lieu"
-      >Modifier</a
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">Lieu</dt>
+    <dd
+      class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere first-letter:uppercase"
     >
+      {{ reservation.slot()?.location.name }}, {{ reservation.slot()?.location.address }},
+      {{ reservation.slot()?.location.postalCode }} {{ reservation.slot()?.location.city }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/creneau"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier le lieu"
+        >Modifier</a
+      >
+    </dd>
   </div>
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">
-        {{ firstNameLabel() }}
-      </dt>
-      <dd class="font-bold wrap-anywhere first-letter:uppercase">{{ reservation.firstName() }}</dd>
-    </div>
-    <a
-      routerLink="/reserver/infos"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier le prénom"
-      >Modifier</a
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">
+      {{ firstNameLabel() }}
+    </dt>
+    <dd
+      class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere first-letter:uppercase"
     >
+      {{ reservation.firstName() }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/infos"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier le prénom"
+        >Modifier</a
+      >
+    </dd>
   </div>
-  <div class="flex items-center justify-between gap-4 px-4 py-3 lg:px-5">
-    <div class="min-w-0 lg:flex lg:gap-4">
-      <dt class="text-sm text-base-content/80 lg:w-40 lg:shrink-0 lg:text-base">
-        {{ emailLabel() }}
-      </dt>
-      <dd class="font-bold wrap-anywhere">{{ reservation.email() }}</dd>
-    </div>
-    <a
-      routerLink="/reserver/infos"
-      class="btn border-0 bg-base-200 font-normal"
-      aria-label="Modifier l'email"
-      >Modifier</a
-    >
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:px-5"
+  >
+    <dt class="text-sm text-base-content/80 lg:text-base">
+      {{ emailLabel() }}
+    </dt>
+    <dd class="row-start-2 lg:row-start-1 lg:col-start-2 font-bold wrap-anywhere">
+      {{ reservation.email() }}
+    </dd>
+    <dd class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1">
+      <a
+        routerLink="/reserver/infos"
+        class="btn border-0 bg-base-200 font-normal"
+        aria-label="Modifier l'email"
+        >Modifier</a
+      >
+    </dd>
   </div>
 </dl>
 

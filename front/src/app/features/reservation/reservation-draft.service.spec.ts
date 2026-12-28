@@ -136,4 +136,19 @@ describe('ReservationDraftService', () => {
     expect(draft.level()).toBeNull();
     expect(createService().level()).toBeNull();
   });
+
+  it('retrouve tout le parcours après une restauration, y compris la sauvegarde', () => {
+    const draft = createService();
+    draft.selectLevel(CP);
+    draft.selectSubject(MATHS);
+    draft.selectSlot(SLOT);
+    draft.saveStudentInfo(false, 'Inès', 'parent@example.org', true);
+    const snapshot = draft.snapshot();
+    draft.clear();
+
+    draft.restore(snapshot);
+
+    expect(draft.snapshot()).toEqual(snapshot);
+    expect(createService().snapshot()).toEqual(snapshot);
+  });
 });

@@ -7,6 +7,8 @@ import { ReservationDraftService } from '../reservation-draft.service';
 import { FormField } from '../../../shared/form-field/form-field';
 import { toSignal } from '@angular/core/rxjs-interop';
 
+const FIRST_NAME_MAX_LENGTH = 100;
+
 @Component({
   imports: [ReservationSteps, BottomActions, ReactiveFormsModule, FormField],
   selector: 'app-info-step',
@@ -26,6 +28,7 @@ export class InfoStep {
     firstName: this.formBuilder.nonNullable.control<string>(this.reservation.firstName() ?? '', [
       Validators.required,
       Validators.pattern(/\S/),
+      Validators.maxLength(FIRST_NAME_MAX_LENGTH),
     ]),
     email: this.formBuilder.nonNullable.control<string>(this.reservation.email() ?? '', [
       Validators.required,
@@ -85,6 +88,9 @@ export class InfoStep {
     }
     if (firstName.hasError('pattern')) {
       return 'Saisissez un prénom.';
+    }
+    if (firstName.hasError('maxlength')) {
+      return `Saisissez un prénom de ${FIRST_NAME_MAX_LENGTH} caractères au plus.`;
     }
     return null;
   }

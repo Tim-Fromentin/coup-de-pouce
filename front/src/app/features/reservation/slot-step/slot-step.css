@@ -7,6 +7,16 @@ calendar-date {
   font-size: 1rem;
 }
 
+calendar-month::part(heading) {
+  display: none;
+}
+
+calendar-month::part(head) {
+  opacity: 0.8;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 /* 10,5vw : les 7 colonnes tiennent aussi sur un écran de 320 px */
 calendar-month::part(button) {
   width: min(2.75rem, 10.5vw);

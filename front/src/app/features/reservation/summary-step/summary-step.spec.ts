@@ -77,6 +77,19 @@ describe('SummaryStep', () => {
     http.verify();
   });
 
+  it('affiche un prénom contenant du HTML comme du texte', async () => {
+    TestBed.inject(ReservationDraftService).saveStudentInfo(
+      false,
+      '<script>alert(1)</script><b>Inès</b>',
+      'parent@example.org',
+      true,
+    );
+    await createComponent(false);
+
+    expect(elView.textContent).toContain('<script>alert(1)</script><b>Inès</b>');
+    expect(elView.querySelector('script, dd b')).toBeNull();
+  });
+
   it('envoie la réservation avec les informations du brouillon', async () => {
     await createComponent();
 

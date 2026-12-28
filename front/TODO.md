@@ -23,11 +23,6 @@ Déjà vérifié : `npm run lint`, `npm run format:check`, `ng build` et `npm te
 
 La maquette V1 (« sobre ») est la référence. Le thème, les polices et les écrans du parcours sont faits. Détails dans `docs/CONTEXTE.md`, section Design.
 
-- [ ] **Calendrier** (`slot-step`) : l'en-tête affiche l'année puis le mois, la maquette montre « Novembre 2026 » sur une ligne.
-- [ ] **`check-email`** : lien « Je me suis trompé d'email » absent. L'écran vide le brouillon à l'arrivée, il faudra le garder pour pouvoir revenir à `infos`.
-- [ ] **États à regarder à l'écran** : réservation confirmée, lien expiré, annulation, créneau déjà pris (409).
-- [ ] **Captures du `README.md`** à refaire.
-
 ## À décider
 
 - [ ] **Formulaire de `info-step`** en Reactive Forms (`FormBuilder`). La règle dit de préférer les Signal Forms pour les *nouveaux* formulaires : ce n'est pas obligatoire pour celui-ci, mais ce serait cohérent avec le reste en signaux.
@@ -43,7 +38,7 @@ La maquette V1 (« sobre ») est la référence. Le thème, les polices et les �
   - retire le token de la barre d'adresse (`history.replaceState`)
   - 410 : affiche « lien expiré » ; toute autre erreur : « lien invalide »
   - succès : affiche le récapitulatif et vide le brouillon ; en cas d'erreur, ne le vide pas
-- [ ] **`info-step.spec.ts`** (seul formulaire saisi à la main)
+- [x] **`info-step.spec.ts`** (seul formulaire saisi à la main)
   - refuse un prénom vide ou fait seulement d'espaces, un email mal formé, la politique non acceptée
   - n'enregistre rien dans le brouillon tant que le formulaire est invalide
   - change les libellés selon majeur ou mineur
@@ -58,7 +53,7 @@ La maquette V1 (« sobre ») est la référence. Le thème, les polices et les �
   - mois suivant / précédent : recharge les créneaux du bon mois
   - affiche les heures du jour choisi, dans l'ordre, en heure de Paris
   - liste vide, erreur API, Continuer sans créneau choisi
-- [ ] **`check-email.spec.ts`** : affiche l'email de l'élève, puis vide le brouillon
+- [x] **`check-email.spec.ts`** : affiche l'email de l'élève, puis vide le brouillon
 - [ ] **`cancellation.spec.ts`** : à écrire avec l'écran d'annulation
 - [ ] **`reservation.service.spec.ts`** : bonne URL, bonne méthode et bon corps pour `createReservation` et `confirmReservation`
 - [ ] **Services sans spec** : `level.service.spec.ts`, `subject.service.spec.ts`, `slot.service.spec.ts` (URL et paramètres envoyés)
@@ -68,4 +63,4 @@ La maquette V1 (« sobre ») est la référence. Le thème, les polices et les �
 
 ## Non vérifié automatiquement
 
-- [ ] **Accessibilité (AXE, WCAG AA)** : aucun outil dans le projet. À passer à la main avec l'extension axe DevTools sur chaque écran du parcours.
+- [x] **Accessibilité (AXE, WCAG AA)** : aucun défaut relevé le 2026-12-28 sur tous les écrans, à 1280 et 390 px. Aucun outil dans le projet : à refaire à la main après un changement visuel.

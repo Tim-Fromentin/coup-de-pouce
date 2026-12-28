@@ -25,7 +25,7 @@
   @if (email) {
     <p class="mt-4 text-base-content/80">
       Un lien vous a été envoyé à
-      <strong class="font-semibold break-all text-base-content">{{ email }}</strong
+      <strong class="font-semibold wrap-anywhere text-base-content">{{ email }}</strong
       >. Il est valable 30 minutes.
     </p>
   } @else {
@@ -40,6 +40,15 @@
       courriers indésirables.
     </span>
   </div>
+
+  @if (email) {
+    <button type="button" class="btn mt-6 btn-outline" (click)="editEmail()">
+      Je me suis trompé d'email
+    </button>
+    <p class="mt-2 text-sm text-base-content/80">
+      Le créneau déjà demandé reste bloqué 30 minutes : vous devrez peut-être en choisir un autre.
+    </p>
+  }
 
   <!-- Lien vers l'accueil -->
   <a routerLink="/" class="btn mt-8 btn-ghost">Retour à l'accueil</a>

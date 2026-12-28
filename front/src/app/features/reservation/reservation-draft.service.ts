@@ -88,6 +88,14 @@ export class ReservationDraftService {
     this.save({ ...this.draft(), isAdult, firstName, email, consent });
   }
 
+  snapshot(): ReservationDraft {
+    return this.draft();
+  }
+
+  restore(draft: ReservationDraft): void {
+    this.save(draft);
+  }
+
   clear(): void {
     this.save(EMPTY_DRAFT);
   }

@@ -36,6 +36,9 @@
     >
       <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
     </svg>
+    <span slot="heading" aria-hidden="true" class="font-display text-lg font-bold">{{
+      monthLabel()
+    }}</span>
     <calendar-month></calendar-month>
   </calendar-date>
 
@@ -55,9 +58,6 @@
                   : 'border-base-300 bg-base-100'
               "
               [attr.aria-pressed]="isSelected(slot)"
-              [attr.aria-label]="
-                formatHour(slot) + ', ' + slot.location.name + ', ' + slot.location.address
-              "
               (click)="selectSlot(slot)"
             >
               <span class="min-w-16 font-display text-xl font-extrabold">{{
