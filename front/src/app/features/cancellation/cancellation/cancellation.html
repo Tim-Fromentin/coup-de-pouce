@@ -41,8 +41,7 @@
       <p class="font-bold">{{ summary.value().subject }} · {{ summary.value().level }}</p>
       <p>{{ formatDate(summary.value().startAt) }}</p>
       <p class="text-sm text-base-content/70">
-        {{ summary.value().location.name }}
-        {{ summary.value().location.address }},
+        {{ summary.value().location.name }}, {{ summary.value().location.address }},
         {{ summary.value().location.postalCode }}
         {{ summary.value().location.city }}
       </p>

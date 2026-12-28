@@ -17,6 +17,10 @@ const DAY_LABEL = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'long',
 });
+const MONTH_LABEL = new Intl.DateTimeFormat('fr-FR', {
+  month: 'long',
+  year: 'numeric',
+});
 const HOUR_LABEL = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
   minute: '2-digit',
@@ -68,6 +72,10 @@ export class SlotStep {
   );
 
   protected readonly focusedDate = computed(() => toIsoDate(this.displayedMonth()));
+
+  protected readonly monthLabel = computed(() =>
+    capitalize(MONTH_LABEL.format(this.displayedMonth())),
+  );
 
   protected readonly availableDays = computed(
     () => new Set(this.slots().map((slot) => FRANCE_DAY.format(new Date(slot.startAt)))),
