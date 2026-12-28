@@ -4,6 +4,12 @@ Application web de réservation de cours particuliers gratuits, donnés par des
 bénévoles. Elle est pensée pour les associations de soutien scolaire : les familles
 réservent un créneau en quelques étapes, sans créer de compte.
 
+![Page d'accueil](docs/screenshots/home.png)
+
+| Choix du créneau | Récapitulatif |
+|---|---|
+| ![Calendrier et créneaux disponibles](docs/screenshots/slot.png) | ![Récapitulatif de la réservation](docs/screenshots/summary.png) |
+
 ## Fonctionnalités
 
 - Choix de la classe, de la matière puis d'un créneau : seuls les choix avec un bénévole disponible sont proposés.
