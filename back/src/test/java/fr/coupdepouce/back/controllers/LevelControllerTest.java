@@ -67,7 +67,7 @@ public class LevelControllerTest {
             .bodyJson()
             .extractingPath("$[*].name")
             .asArray()
-            .containsExactly("CP");
+            .containsExactly("CE");
     }
 
     @Test
