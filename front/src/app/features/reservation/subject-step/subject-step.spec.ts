@@ -131,7 +131,7 @@ describe('SubjectStep', () => {
     expect(page.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('affiche un message et reste sur la page quand on clique sur Continuer sans choisir de matière', async () => {
+  it('affiche un message et reste sur la page quand on clique sur Voir les créneaux sans choisir de matière', async () => {
     await createComponent();
     httpMock.expectOne(SUBJECTS_URL).flush(subjects);
     await fixture.whenStable();
@@ -140,7 +140,7 @@ describe('SubjectStep', () => {
     const page: HTMLElement = fixture.nativeElement;
     expect(page.querySelector('[role="alert"]')).toBeNull();
 
-    findButton('Continuer').click();
+    findButton('Voir les créneaux').click();
     await fixture.whenStable();
 
     const alert = page.querySelector('[role="alert"]');
@@ -148,14 +148,14 @@ describe('SubjectStep', () => {
     expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('mène à l’étape créneau quand on clique sur Continuer après avoir choisi une matière', async () => {
+  it('mène à l’étape créneau quand on clique sur Voir les créneaux après avoir choisi une matière', async () => {
     await createComponent();
     httpMock.expectOne(SUBJECTS_URL).flush(subjects);
     await fixture.whenStable();
 
     const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     findButton('Mathématiques').click();
-    findButton('Continuer').click();
+    findButton('Voir les créneaux').click();
     await fixture.whenStable();
 
     const page: HTMLElement = fixture.nativeElement;

@@ -87,13 +87,13 @@ directement en base par script.
 
 ## 8. Design
 
-Le thème actuel est simple et neutre (fond blanc, bleu `#2563eb`, police Inter).
-Le design visé, pas encore appliqué (voir `front/TODO.md`) :
+Le front suit la maquette V1 (« sobre »). Le thème est dans `front/src/styles.css` :
 
-- Fond crème `#FFF0D1`, texte bleu marine `#14213D`, style « autocollant »
-  (bordure 2 px marine, ombre pleine 4 px), bouton principal corail `#FF6B4A`.
-- Une couleur par cycle (primaire corail, collège turquoise `#19B3A6`, lycée lilas
-  `#9B8CFF`) et par matière, barre d'étapes multicolore.
+- Fond blanc, texte et bouton principal bleu marine `#14213D`, bordures fines.
+- Jaune `#FFC93C` pour le logo et les mots mis en avant, jaune clair `#FFE38A`
+  pour les choix sélectionnés, l'étape en cours et les jours disponibles.
+- Sur ordinateur : étapes nommées dans l'en-tête et encart « Votre réservation »,
+  rempli au fur et à mesure des choix.
 - Polices : Bricolage Grotesque (titres) et Atkinson Hyperlegible (texte),
   embarquées dans l'appli (pas de Google Fonts, RGPD).
 

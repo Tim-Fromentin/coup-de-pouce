@@ -1,0 +1,36 @@
+/* Un symbole par matière ; le texte vide après « / » le cache aux lecteurs d'écran */
+.subject::before {
+  content: var(--subject-glyph, '•') / '';
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+[data-subject='Mathématiques'] {
+  --subject-glyph: 'π';
+}
+
+[data-subject='Français'] {
+  --subject-glyph: 'Aa';
+}
+
+[data-subject='Anglais'] {
+  --subject-glyph: 'En';
+}
+
+[data-subject='Espagnol'] {
+  --subject-glyph: 'Es';
+}
+
+[data-subject='Physique-Chimie'] {
+  --subject-glyph: 'H₂O';
+}
+
+[data-subject='SVT'] {
+  --subject-glyph: 'ADN';
+}
+
+[data-subject='Histoire-Géographie'] {
+  --subject-glyph: '1789';
+}

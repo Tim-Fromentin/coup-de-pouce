@@ -15,6 +15,7 @@ describe('Layout', () => {
           { path: '', component: EmptyScreen },
           { path: 'reserver/niveau', component: EmptyScreen },
           { path: 'reserver/matiere', component: EmptyScreen },
+          { path: 'reserver/recapitulatif', component: EmptyScreen },
           { path: 'reservation/confirmer', component: EmptyScreen },
           { path: 'reservation/annuler', component: EmptyScreen },
         ]),
@@ -58,5 +59,16 @@ describe('Layout', () => {
     const page = await renderAt('/');
 
     expect(page.querySelector('ol[aria-label="Étapes de la réservation"]')).toBeNull();
+  });
+
+  it('affiche l’encart « Votre réservation » pendant le choix, pas sur l’accueil ni le récapitulatif', async () => {
+    const step = await renderAt('/reserver/niveau');
+    expect(step.querySelector('app-reservation-aside')).not.toBeNull();
+
+    const home = await renderAt('/');
+    expect(home.querySelector('app-reservation-aside')).toBeNull();
+
+    const summary = await renderAt('/reserver/recapitulatif');
+    expect(summary.querySelector('app-reservation-aside')).toBeNull();
   });
 });

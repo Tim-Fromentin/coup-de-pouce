@@ -1,5 +1,31 @@
+/* cally redéfinit --color-accent (noir) dans le calendrier : on passe la nôtre sous un autre nom */
+:host {
+  --available-day: var(--color-accent);
+}
+
+calendar-date {
+  font-size: 1rem;
+}
+
+/* 10,5vw : les 7 colonnes tiennent aussi sur un écran de 320 px */
+calendar-month::part(button) {
+  width: min(2.75rem, 10.5vw);
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+}
+
+/* Aujourd'hui : un simple contour, pour ne pas le confondre avec le jour choisi */
+calendar-month::part(today) {
+  background-color: transparent;
+  color: var(--color-base-content);
+  box-shadow: inset 0 0 0 1.5px var(--color-base-content);
+}
+
 calendar-month::part(available) {
-  background-color: color-mix(in oklab, var(--color-secondary) 40%, transparent);
+  background-color: var(--available-day);
+  color: var(--color-base-content);
   font-weight: 700;
 }
 

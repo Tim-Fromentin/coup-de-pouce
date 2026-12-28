@@ -1,34 +1,22 @@
 <app-reservation-steps [current]="4" />
 
 <h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
-  Informations sur l'élève
+  Qui vient au cours ?
 </h1>
 
 <form
   id="info-form"
-  class="mt-6 flex max-w-md flex-col gap-5"
+  class="mt-6 flex max-w-3xl flex-col gap-5"
   novalidate
   [formGroup]="form"
   (ngSubmit)="submit()"
 >
   <!-- Majeur ou mineur -->
   <fieldset class="flex flex-col gap-2.5" aria-describedby="is-adult-error">
-    <legend class="mb-2.5 font-bold">L'élève est-il majeur ?</legend>
-    <div class="flex flex-wrap gap-2">
+    <legend class="sr-only">Qui vient au cours ?</legend>
+    <div class="grid gap-2.5 sm:grid-cols-2">
       <label
-        class="btn min-h-11 rounded-full border-base-300 bg-base-100 px-5 text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-secondary/40"
-      >
-        <input
-          type="radio"
-          name="isAdult"
-          [value]="true"
-          class="sr-only"
-          formControlName="isAdult"
-        />
-        Oui, il est majeur
-      </label>
-      <label
-        class="btn min-h-11 rounded-full border-base-300 bg-base-100 px-5 text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-secondary/40"
+        class="btn h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-box border-base-300 bg-base-100 px-4 py-3 text-left text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content"
       >
         <input
           type="radio"
@@ -37,64 +25,90 @@
           class="sr-only"
           formControlName="isAdult"
         />
-        Non, il est mineur
+        <span class="font-bold">Mon enfant</span>
+        <span class="text-sm text-base-content/80">Je suis son parent ou responsable légal</span>
+      </label>
+      <label
+        class="btn h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-box border-base-300 bg-base-100 px-4 py-3 text-left text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content"
+      >
+        <input
+          type="radio"
+          name="isAdult"
+          [value]="true"
+          class="sr-only"
+          formControlName="isAdult"
+        />
+        <span class="font-bold">Moi, je suis majeur</span>
+        <span class="text-sm text-base-content/80">L'élève a 18 ans ou plus</span>
       </label>
     </div>
     <!-- Erreur, après interaction -->
     @if (form.controls.isAdult.invalid && form.controls.isAdult.touched) {
-      <p id="is-adult-error" class="text-sm text-error">Indiquez si l'élève est majeur.</p>
+      <p id="is-adult-error" class="text-sm text-error">Indiquez qui vient au cours.</p>
     }
   </fieldset>
 
-  @if (isAdult() !== null) {
-    <!-- Libellé mineur : « Prénom de l'enfant » -->
-    <app-form-field [label]="firstNameLabel()" fieldId="first-name" [error]="firstNameError()">
-      <input
-        id="first-name"
-        type="text"
-        autocomplete="given-name"
-        class="input input-lg w-full"
-        aria-describedby="first-name-error"
-        formControlName="firstName"
-      />
-    </app-form-field>
+  <p class="rounded-field bg-base-200 px-4 py-3 text-sm text-base-content/80">
+    Un élève mineur ne peut pas réserver seul : c'est un parent ou un responsable légal qui réserve
+    pour lui.
+  </p>
 
-    <!-- Libellé mineur : « Email du parent » -->
-    <app-form-field [label]="emailLabel()" fieldId="email" [error]="emailError()">
-      <input
-        id="email"
-        type="email"
-        inputmode="email"
-        autocomplete="email"
-        class="input input-lg w-full"
-        aria-describedby="email-error"
-        formControlName="email"
-      />
-    </app-form-field>
+  @if (isAdult() !== null) {
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- Libellé mineur : « Prénom de l'enfant » -->
+      <app-form-field [label]="firstNameLabel()" fieldId="first-name" [error]="firstNameError()">
+        <input
+          id="first-name"
+          type="text"
+          autocomplete="given-name"
+          class="input input-lg w-full"
+          aria-describedby="first-name-error"
+          formControlName="firstName"
+        />
+      </app-form-field>
+
+      <!-- Libellé mineur : « Email du parent » -->
+      <app-form-field [label]="emailLabel()" fieldId="email" [error]="emailError()">
+        <input
+          id="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          class="input input-lg w-full"
+          aria-describedby="email-error"
+          formControlName="email"
+        />
+      </app-form-field>
+    </div>
+    <!-- Consentement -->
+    <div class="flex flex-col gap-1.5">
+      <label class="flex cursor-pointer items-start gap-3">
+        <input
+          id="consent"
+          type="checkbox"
+          class="checkbox mt-0.5"
+          aria-describedby="consent-error"
+          formControlName="consent"
+        />
+        <span>
+          J'accepte la
+          <a href="/donnees-personnelles" class="link" target="_blank"
+            >politique de confidentialité</a
+          >
+        </span>
+      </label>
+      @if (form.controls.consent.invalid && form.controls.consent.touched) {
+        <p id="consent-error" class="text-sm text-error">
+          Acceptez la politique de confidentialité pour continuer.
+        </p>
+      }
+    </div>
+
+    <p class="text-sm text-base-content/80">
+      Seuls le prénom et l'email sont conservés, pour organiser le cours. Ils sont supprimés 3 mois
+      après.
+    </p>
   }
-  <!-- Consentement -->
-  <div class="flex flex-col gap-1.5">
-    <label class="flex cursor-pointer items-start gap-3">
-      <input
-        id="consent"
-        type="checkbox"
-        class="checkbox mt-0.5"
-        aria-describedby="consent-error"
-        formControlName="consent"
-      />
-      <span>
-        J'accepte la
-        <a href="/donnees-personnelles" class="link" target="_blank"
-          >politique de confidentialité</a
-        >
-      </span>
-    </label>
-    @if (form.controls.consent.invalid && form.controls.consent.touched) {
-      <p id="consent-error" class="text-sm text-error">
-        Acceptez la politique de confidentialité pour continuer.
-      </p>
-    }
-  </div>
 </form>
 
 <app-bottom-actions [withBackButton]="true">

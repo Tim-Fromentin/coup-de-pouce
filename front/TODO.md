@@ -19,16 +19,14 @@ Déjà vérifié : `npm run lint`, `npm run format:check`, `ng build` et `npm te
 - [ ] **Dossier en français** : `features/annulation/` → `features/cancellation/` (règle globale : noms de fichiers en anglais). Penser à `app.routes.ts`.
 - [ ] **`confirmation.ts`** : `status` et `summary` n'ont ni `protected` ni `readonly`, contrairement aux autres composants.
 
-## Design : passer à la maquette V2
+## Design : maquette V1
 
-La maquette V2 (« plus de peps ») est la référence ; le thème actuel de `src/styles.css` est encore celui de départ (bleu `#2563eb`, fond blanc, Inter). Détails dans `docs/CONTEXTE.md`, section Design.
+La maquette V1 (« sobre ») est la référence. Le thème, les polices et les écrans du parcours sont faits. Détails dans `docs/CONTEXTE.md`, section Design.
 
-- [ ] **Thème `coupdepouce`** dans `src/styles.css` : fond crème `#FFF0D1` (`base-100` ou `base-200`), cartes blanches, texte `#14213D`, `primary` corail `#FF6B4A` avec un texte **bleu marine** dessus (le blanc sur corail ne passe pas le contraste AA), `secondary` turquoise `#19B3A6`, `accent` lilas `#9B8CFF`, erreur `#B42318`.
-- [ ] **Style « autocollant »** : bordure 2 px `#14213D` et ombre pleine `4px 4px 0 #14213D` sur les cartes et les boutons (variables `--border` / `--depth` du thème, ou une classe utilitaire).
-- [ ] **Polices** : Bricolage Grotesque (titres, 600 et 800) et Atkinson Hyperlegible (texte, 400 et 700), installées avec les paquets `@fontsource` comme Inter, sans Google Fonts. Il faut vérifier que les paquets existent sous ces noms avant d'installer.
-- [ ] **Couleur par cycle** (primaire corail, collège turquoise, lycée lilas) dans `level-step`, et **par matière** dans `subject-step` (maths corail, français turquoise, anglais lilas, physique-chimie bleu ciel `#7CC6FE`, SVT jaune `#FFC93C`, histoire-géo rose `#FF9FB2`).
-- [ ] **Barre d'étapes multicolore** (`shared/reservation-steps`, `core/layout`).
-- [ ] **Revoir chaque écran** avec `Main-V2` (mobile) et `Main-Desktop-V2` (desktop) : non comparé écran par écran pour l'instant.
+- [ ] **Calendrier** (`slot-step`) : l'en-tête affiche l'année puis le mois, la maquette montre « Novembre 2026 » sur une ligne.
+- [ ] **`check-email`** : lien « Je me suis trompé d'email » absent. L'écran vide le brouillon à l'arrivée, il faudra le garder pour pouvoir revenir à `infos`.
+- [ ] **États à regarder à l'écran** : réservation confirmée, lien expiré, annulation, créneau déjà pris (409).
+- [ ] **Captures du `README.md`** à refaire.
 
 ## À décider
 
