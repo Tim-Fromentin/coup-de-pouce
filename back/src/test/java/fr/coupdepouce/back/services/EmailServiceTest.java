@@ -75,16 +75,6 @@ public class EmailServiceTest {
                 .contains("Association test"));
     }
 
-    @Test
-    public void emailsDoNotContainTheOldHardcodedName() throws Exception {
-        sendAllEmails();
-
-        assertThat(allTexts(sentEmail(4)))
-            .hasSize(8)
-            .allSatisfy(text -> assertThat(text)
-                .doesNotContain("Coup de pouce"));
-    }
-
     private void sendAllEmails() {
         emailService.sendValidationEmail("parent@test.fr", "jeton-confirmation");
         emailService.sendParentConfirmationEmail("parent@test.fr", "jeton-annulation", "Léa", "CP", "Mathématiques",

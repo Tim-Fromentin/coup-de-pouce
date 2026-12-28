@@ -9,7 +9,7 @@
 }
 
 /*
-  Thème provisoire, en attendant la charte de l'association.
+  Thème par défaut, à adapter à la charte de l'association.
   Toute l'apparence de l'appli vient de ces variables : les composants n'utilisent
   que les classes du thème (btn-primary, bg-base-200, text-base-content…), jamais de couleur en dur.
 */
