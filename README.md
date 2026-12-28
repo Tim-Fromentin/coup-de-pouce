@@ -1,6 +1,7 @@
 # Coup de pouce
 
 [![Back](https://github.com/Tim-Fromentin/coup-de-pouce/actions/workflows/back.yml/badge.svg?branch=develop)](https://github.com/Tim-Fromentin/coup-de-pouce/actions/workflows/back.yml)
+[![Front](https://github.com/Tim-Fromentin/coup-de-pouce/actions/workflows/front.yml/badge.svg?branch=develop)](https://github.com/Tim-Fromentin/coup-de-pouce/actions/workflows/front.yml)
 
 Application web de réservation de cours particuliers gratuits, donnés par des
 bénévoles. Elle est pensée pour les associations de soutien scolaire : les familles
