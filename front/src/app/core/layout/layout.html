@@ -1,0 +1,102 @@
+<div class="flex min-h-screen flex-col bg-base-100 text-base-content">
+  <header class="lg:border-b lg:border-base-300">
+    <div
+      class="mx-auto flex min-h-11 w-full max-w-xl items-center gap-3 px-5 pt-4 pb-2 lg:max-w-[1200px] lg:flex-wrap lg:justify-between lg:gap-4 lg:px-8 lg:py-4"
+    >
+      <!-- Sur ordinateur, le bouton Retour est en bas de chaque étape -->
+      @if (showButton()) {
+        <button
+          type="button"
+          class="btn btn-circle btn-outline border-base-300 bg-base-100 lg:hidden"
+          aria-label="Retour"
+          (click)="goBack()"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 6l-6 6l6 6"></path>
+          </svg>
+        </button>
+      }
+
+      <a
+        routerLink="/"
+        class="flex items-center gap-2 text-xl font-extrabold tracking-tight lg:text-2xl"
+      >
+        <span
+          class="inline-flex size-8 items-center justify-center rounded-lg bg-secondary text-secondary-content lg:size-9"
+          aria-hidden="true"
+          >C</span
+        >
+        <span>{{ instance.hasValue() ? instance.value().name : '' }}</span>
+      </a>
+
+      @if (currentStepIndex() >= 0) {
+        <ol aria-label="Étapes de la réservation" class="hidden flex-wrap gap-1.5 lg:flex">
+          @for (step of steps; track step.path; let index = $index) {
+            <li
+              class="flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm"
+              [class.bg-secondary]="index === currentStepIndex()"
+              [class.font-bold]="index === currentStepIndex()"
+              [class.text-base-content/70]="index > currentStepIndex()"
+              [attr.aria-current]="index === currentStepIndex() ? 'step' : null"
+            >
+              <span
+                class="inline-flex size-6.5 items-center justify-center rounded-full text-xs font-bold"
+                [class]="
+                  index <= currentStepIndex()
+                    ? 'bg-neutral text-neutral-content'
+                    : 'bg-base-300 text-base-content/70'
+                "
+              >
+                @if (index < currentStepIndex()) {
+                  <span aria-hidden="true">✓</span>
+                  <span class="sr-only">Fait :</span>
+                } @else {
+                  {{ index + 1 }}
+                }
+              </span>
+              {{ step.label }}
+            </li>
+          }
+        </ol>
+      } @else {
+        <a class="link hidden px-1 py-2.5 lg:inline" routerLink="/donnees-personnelles"
+          >Données personnelles</a
+        >
+      }
+    </div>
+  </header>
+
+  <!-- L'écran affiché prend toute la hauteur restante, pour que son bouton principal se colle en bas -->
+  <main
+    class="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pt-6 pb-4 lg:max-w-[1200px] lg:px-8 lg:py-10 [&>:not(router-outlet)]:flex [&>:not(router-outlet)]:flex-1 [&>:not(router-outlet)]:flex-col"
+  >
+    <router-outlet />
+  </main>
+
+  <!-- Sur mobile, les liens légaux sont en bas de l'accueil -->
+  <footer class="hidden border-t border-base-300 bg-base-200 lg:block">
+    <div
+      class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-8 py-4 text-sm text-base-content/70"
+    >
+      <nav aria-label="Informations légales" class="flex items-center gap-1.5">
+        <a class="link px-1 py-2 text-base-content" routerLink="/mentions-legales"
+          >Mentions légales</a
+        >
+        <span aria-hidden="true">·</span>
+        <a class="link px-1 py-2 text-base-content" routerLink="/donnees-personnelles"
+          >Données personnelles</a
+        >
+      </nav>
+    </div>
+  </footer>
+</div>

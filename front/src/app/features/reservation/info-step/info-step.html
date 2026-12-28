@@ -1,0 +1,104 @@
+<app-reservation-steps [current]="4" />
+
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">
+  Informations sur l'élève
+</h1>
+
+<form
+  id="info-form"
+  class="mt-6 flex max-w-md flex-col gap-5"
+  novalidate
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <!-- Majeur ou mineur -->
+  <fieldset class="flex flex-col gap-2.5" aria-describedby="is-adult-error">
+    <legend class="mb-2.5 font-bold">L'élève est-il majeur ?</legend>
+    <div class="flex flex-wrap gap-2">
+      <label
+        class="btn min-h-11 rounded-full border-base-300 bg-base-100 px-5 text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-secondary/40"
+      >
+        <input
+          type="radio"
+          name="isAdult"
+          [value]="true"
+          class="sr-only"
+          formControlName="isAdult"
+        />
+        Oui, il est majeur
+      </label>
+      <label
+        class="btn min-h-11 rounded-full border-base-300 bg-base-100 px-5 text-base font-normal has-[:checked]:border-2 has-[:checked]:border-base-content has-[:checked]:bg-secondary/40"
+      >
+        <input
+          type="radio"
+          name="isAdult"
+          [value]="false"
+          class="sr-only"
+          formControlName="isAdult"
+        />
+        Non, il est mineur
+      </label>
+    </div>
+    <!-- Erreur, après interaction -->
+    @if (form.controls.isAdult.invalid && form.controls.isAdult.touched) {
+      <p id="is-adult-error" class="text-sm text-error">Indiquez si l'élève est majeur.</p>
+    }
+  </fieldset>
+
+  @if (isAdult() !== null) {
+    <!-- Libellé mineur : « Prénom de l'enfant » -->
+    <app-form-field [label]="firstNameLabel()" fieldId="first-name" [error]="firstNameError()">
+      <input
+        id="first-name"
+        type="text"
+        autocomplete="given-name"
+        class="input input-lg w-full"
+        aria-describedby="first-name-error"
+        formControlName="firstName"
+      />
+    </app-form-field>
+
+    <!-- Libellé mineur : « Email du parent » -->
+    <app-form-field [label]="emailLabel()" fieldId="email" [error]="emailError()">
+      <input
+        id="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        class="input input-lg w-full"
+        aria-describedby="email-error"
+        formControlName="email"
+      />
+    </app-form-field>
+  }
+  <!-- Consentement -->
+  <div class="flex flex-col gap-1.5">
+    <label class="flex cursor-pointer items-start gap-3">
+      <input
+        id="consent"
+        type="checkbox"
+        class="checkbox mt-0.5"
+        aria-describedby="consent-error"
+        formControlName="consent"
+      />
+      <span>
+        J'accepte la
+        <a href="/donnees-personnelles" class="link" target="_blank"
+          >politique de confidentialité</a
+        >
+      </span>
+    </label>
+    @if (form.controls.consent.invalid && form.controls.consent.touched) {
+      <p id="consent-error" class="text-sm text-error">
+        Acceptez la politique de confidentialité pour continuer.
+      </p>
+    }
+  </div>
+</form>
+
+<app-bottom-actions [withBackButton]="true">
+  <button type="submit" form="info-form" class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8">
+    Voir le récapitulatif
+  </button>
+</app-bottom-actions>

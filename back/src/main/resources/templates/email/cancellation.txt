@@ -1,0 +1,16 @@
+Le cours est annulé
+
+Bonjour [(${name})],
+
+[# th:if="${cancelledBy == 'PARENT'}"]La famille a annulé le cours. Vous n'avez pas besoin de vous déplacer.[/][# th:if="${cancelledBy == 'VOLUNTEER'}"]Le bénévole a un empêchement et a dû annuler le cours. Nous sommes désolés.[/]
+
+Quand   : [(${date})]
+Matière : [(${subject})]
+Classe  : [(${level})]
+Où      : [(${locationName})]
+
+[# th:if="${cancelledBy == 'PARENT'}"]Votre créneau est de nouveau proposé aux autres élèves. Merci pour votre engagement ![/][# th:if="${cancelledBy == 'VOLUNTEER'}"]Vous pouvez réserver un autre créneau sur le site.[/]
+
+--
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
+Cet email est envoyé automatiquement, merci de ne pas y répondre.

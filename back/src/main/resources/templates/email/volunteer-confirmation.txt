@@ -1,0 +1,20 @@
+Un élève a réservé votre créneau
+
+Bonjour [(${volunteerFirstName})],
+
+Merci pour votre engagement ! Voici le détail du cours :
+
+Élève   : [(${studentFirstName})]
+Classe  : [(${level})]
+Matière : [(${subject})]
+Quand   : [(${date})]
+Où      : [(${locationName})], [(${locationAddress})]
+
+Pour protéger la famille, ses coordonnées ne vous sont pas transmises.
+
+Vous ne pouvez plus venir ? Prévenez la famille en annulant : le créneau ne sera plus proposé.
+Je ne peux plus venir : [(${cancelLink})]
+
+--
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
+Vous recevez cet email car vous êtes inscrit comme bénévole.

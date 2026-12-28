@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un élève a réservé votre créneau</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6fa; font-family: Arial, Helvetica, sans-serif; color: #14213d;">
+<div style="display: none; max-height: 0; overflow: hidden;">
+    <span th:text="${studentFirstName}">Inès</span> a réservé votre créneau.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6fa; padding: 24px 12px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                   style="max-width: 600px; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
+                <tr>
+                    <td style="background-color: #14213d; padding: 18px 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td width="30" height="30" align="center"
+                                    style="width: 30px; background-color: #ffc93c; color: #14213d; border-radius: 8px; font-size: 17px; font-weight: bold;">C</td>
+                                <td th:text="${instanceName}" style="padding-left: 10px; color: #ffffff; font-size: 18px; font-weight: bold;">Coup de pouce</td>
+                                <td align="right">
+                                    <span style="display: inline-block; background-color: #ffc93c; color: #14213d; font-size: 13px; font-weight: bold; padding: 3px 10px; border-radius: 10px;">Bénévole</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size: 16px; line-height: 24px;">
+                            <tr>
+                                <td style="font-size: 26px; line-height: 32px; font-weight: bold; padding-bottom: 18px;">
+                                    Un élève a réservé votre créneau
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-bottom: 18px;">
+                                    Bonjour <span th:text="${volunteerFirstName}">Alice</span>,<br><br>
+                                    Merci pour votre engagement ! Voici le détail du cours :
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-bottom: 18px;">
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                                           style="background-color: #f4f6fa; border-radius: 10px; font-size: 15px; line-height: 24px;">
+                                        <tr>
+                                            <td style="color: #4c566e; width: 110px; padding: 16px 0 4px 20px; vertical-align: top;">Élève</td>
+                                            <td th:text="${studentFirstName}" style="font-weight: bold; padding: 16px 20px 4px 0;">Inès</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color: #4c566e; padding: 4px 0 4px 20px; vertical-align: top;">Classe</td>
+                                            <td th:text="${level}" style="font-weight: bold; padding: 4px 20px 4px 0;">4e</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color: #4c566e; padding: 4px 0 4px 20px; vertical-align: top;">Matière</td>
+                                            <td th:text="${subject}" style="font-weight: bold; padding: 4px 20px 4px 0;">Mathématiques</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color: #4c566e; padding: 4px 0 4px 20px; vertical-align: top;">Quand</td>
+                                            <td th:text="${date}" style="font-weight: bold; padding: 4px 20px 4px 0;">mercredi 4 novembre 2026 à 14h00</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color: #4c566e; padding: 4px 0 16px 20px; vertical-align: top;">Où</td>
+                                            <td style="font-weight: bold; padding: 4px 20px 16px 0;">
+                                                <span th:text="${locationName}">Médiathèque</span>,
+                                                <span th:text="${locationAddress}">1 place Gambetta</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-bottom: 18px; font-size: 15px; line-height: 22px; color: #3a4560;">
+                                    Pour protéger la famille, ses coordonnées ne vous sont pas transmises.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-top: 1px solid #e3e6ee; padding-top: 18px; padding-bottom: 12px;">
+                                    Vous ne pouvez plus venir ? Prévenez la famille en annulant : le créneau ne sera plus proposé.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <a th:href="${cancelLink}" href="#"
+                                       style="display: inline-block; background-color: #ffffff; color: #b42318; text-decoration: none; font-size: 15px; font-weight: bold; padding: 10px 20px; border-radius: 10px; border: 2px solid #b42318;">
+                                        Je ne peux plus venir
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-top: 1px solid #e3e6ee; padding: 20px 32px; font-size: 13px; line-height: 20px; color: #4c566e;">
+                        Soutien scolaire gratuit avec des bénévoles.<br>
+                        Vous recevez cet email car vous êtes inscrit comme bénévole.
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

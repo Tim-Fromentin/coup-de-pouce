@@ -1,0 +1,15 @@
+spring:
+  flyway:
+    locations:
+      - classpath:db/migration
+      - classpath:db/seed-dev
+  jpa:
+    show-sql: true
+
+springdoc:
+  api-docs:
+    enabled: true
+
+logging:
+  level:
+    fr.coupdepouce: debug

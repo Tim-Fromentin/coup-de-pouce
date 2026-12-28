@@ -1,0 +1,124 @@
+<div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
+  <div class="flex flex-col gap-6 lg:flex-1">
+    <h1 class="text-4xl leading-none font-extrabold tracking-tight lg:text-6xl">
+      Des cours <span class="rounded-md bg-secondary px-1.5 text-secondary-content">gratuits</span>,
+      près de chez vous.
+    </h1>
+
+    <p class="text-lg text-base-content/80 lg:max-w-[34em] lg:text-xl">
+      Des bénévoles aident votre enfant, du CP à la terminale. Pas de compte à créer : vous
+      choisissez un créneau et vous confirmez par email.
+    </p>
+
+    <!-- Sur mobile, le bouton est collé en bas de l'écran -->
+    <div class="hidden flex-wrap items-center gap-3 lg:flex">
+      <a class="btn btn-primary btn-lg px-8" routerLink="/reserver/niveau">Réserver un cours</a>
+      <span class="text-base-content/70">Environ 2 minutes</span>
+    </div>
+  </div>
+
+  <ul class="flex flex-col gap-2.5 lg:flex-1 lg:gap-3">
+    <li class="flex items-center gap-3 rounded-2xl bg-base-200 p-3.5 lg:p-4.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path>
+          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+        </svg>
+      </span>
+      <span>
+        <strong>100 % gratuit</strong><br />
+        <span class="text-sm text-base-content/70">Aucun frais, aucune adhésion</span>
+      </span>
+    </li>
+    <li class="flex items-center gap-3 rounded-2xl bg-base-200 p-3.5 lg:p-4.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"></path>
+          <circle cx="12" cy="10" r="2.5"></circle>
+        </svg>
+      </span>
+      <span>
+        <strong>Dans des lieux publics</strong><br />
+        <span class="text-sm text-base-content/70">Médiathèque, salle de l'association</span>
+      </span>
+    </li>
+    <li class="flex items-center gap-3 rounded-2xl bg-base-200 p-3.5 lg:p-4.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </span>
+      <span>
+        <strong>Données minimales</strong><br />
+        <span class="text-sm text-base-content/70">Supprimées 3 mois après le cours</span>
+      </span>
+    </li>
+  </ul>
+</div>
+
+<section aria-label="Comment ça marche" class="mt-14 hidden grid-cols-3 gap-4 lg:grid">
+  <div class="flex flex-col gap-1.5 rounded-2xl border border-base-300 p-5">
+    <span class="text-3xl font-extrabold" aria-hidden="true">1</span>
+    <strong>Choisissez la classe et la matière</strong>
+    <span class="text-base-content/70">
+      Seules les matières où un bénévole est disponible sont proposées.
+    </span>
+  </div>
+  <div class="flex flex-col gap-1.5 rounded-2xl border border-base-300 p-5">
+    <span class="text-3xl font-extrabold" aria-hidden="true">2</span>
+    <strong>Choisissez un créneau</strong>
+    <span class="text-base-content/70">Un jour, une heure et un lieu près de chez vous.</span>
+  </div>
+  <div class="flex flex-col gap-1.5 rounded-2xl border border-base-300 p-5">
+    <span class="text-3xl font-extrabold" aria-hidden="true">3</span>
+    <strong>Confirmez par email</strong>
+    <span class="text-base-content/70">Un clic sur le lien reçu, et le cours est réservé.</span>
+  </div>
+</section>
+
+<app-bottom-actions class="lg:hidden">
+  <a class="btn btn-primary btn-lg btn-block" routerLink="/reserver/niveau">Réserver un cours</a>
+</app-bottom-actions>
+
+<footer
+  class="flex flex-col items-center gap-1 border-t border-base-300 pt-2 text-sm text-base-content/70 lg:hidden"
+>
+  <nav aria-label="Informations légales" class="flex items-center gap-1.5">
+    <a class="link px-1 py-2 text-base-content" routerLink="/mentions-legales">Mentions légales</a>
+    <span aria-hidden="true">·</span>
+    <a class="link px-1 py-2 text-base-content" routerLink="/donnees-personnelles"
+      >Données personnelles</a
+    >
+  </nav>
+</footer>

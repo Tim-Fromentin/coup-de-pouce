@@ -1,0 +1,17 @@
+Votre cours est confirmé
+
+[(${date})]
+[(${subject})] · [(${level})] · [(${studentFirstName})]
+[(${locationName})], [(${locationAddress})]
+
+À apporter : les cahiers et les exercices en cours, une trousse.
+
+Bon à savoir : le cours est gratuit. Merci d'arriver quelques minutes en avance.
+
+Un empêchement ? Annulez le cours dès que possible : le bénévole sera prévenu automatiquement.
+Annuler le cours : [(${cancelLink})]
+
+--
+[(${instanceName})] - Soutien scolaire gratuit avec des bénévoles.
+Cet email est envoyé automatiquement, merci de ne pas y répondre.
+Vos données sont supprimées 3 mois après le cours.

@@ -1,0 +1,10 @@
+calendar-month::part(available) {
+  background-color: color-mix(in oklab, var(--color-secondary) 40%, transparent);
+  font-weight: 700;
+}
+
+/* Jour choisi : fond foncé, pour que son texte blanc reste lisible */
+calendar-month::part(available selected) {
+  background-color: var(--color-base-content);
+  color: var(--color-base-100);
+}

@@ -1,0 +1,46 @@
+<section class="mx-auto max-w-xl text-center">
+  <div
+    class="mx-auto mt-6 flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary lg:mt-0"
+    aria-hidden="true"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="1.8"
+      stroke="currentColor"
+      class="size-8"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+      />
+    </svg>
+  </div>
+
+  <h1 class="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl">Vérifiez vos emails</h1>
+
+  <!-- Avec l'email -->
+  @if (email) {
+    <p class="mt-4 text-base-content/80">
+      Un lien vous a été envoyé à
+      <strong class="font-semibold break-all text-base-content">{{ email }}</strong
+      >. Il est valable 30 minutes.
+    </p>
+  } @else {
+    <!-- Repli sans l'email (après un rechargement de la page) -->
+    <p class="mt-4 text-base-content/80">
+      Un lien vous a été envoyé par email. Il est valable 30 minutes.
+    </p>
+  }
+  <div role="note" class="mt-6 alert text-center">
+    <span>
+      Votre cours n'est réservé qu'après avoir cliqué sur ce lien. Pensez à regarder dans vos
+      courriers indésirables.
+    </span>
+  </div>
+
+  <!-- Lien vers l'accueil -->
+  <a routerLink="/" class="btn mt-8 btn-ghost">Retour à l'accueil</a>
+</section>

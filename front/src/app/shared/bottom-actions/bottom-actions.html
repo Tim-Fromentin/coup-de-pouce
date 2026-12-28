@@ -1,0 +1,7 @@
+<!-- Sur mobile, le bouton retour est dans l'en-tête -->
+@if (withBackButton()) {
+  <button type="button" class="btn btn-outline btn-lg hidden lg:inline-flex" (click)="goBack()">
+    Retour
+  </button>
+}
+<ng-content />

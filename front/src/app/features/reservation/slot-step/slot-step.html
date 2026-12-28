@@ -1,0 +1,93 @@
+<app-reservation-steps [current]="3" />
+
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight lg:mt-0 lg:text-4xl">Choisir le créneau</h1>
+
+<div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+  <calendar-date
+    [isDateDisallowed]="isDayDisallowed()"
+    class="cally rounded-box border border-base-300 bg-base-100 shadow-sm"
+    (focusday)="changeMonth($event)"
+    [focusedDate]="focusedDate()"
+    [value]="selectedDay()"
+    (change)="selectDay($event)"
+    [getDayParts]="getDayParts()"
+  >
+    <svg
+      aria-label="Mois précédent"
+      class="size-4 fill-current"
+      slot="previous"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+    >
+      <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+    </svg>
+    <svg
+      aria-label="Mois suivant"
+      class="size-4 fill-current"
+      slot="next"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+    >
+      <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+    </svg>
+    <calendar-month></calendar-month>
+  </calendar-date>
+
+  <!-- Heures du jour choisi -->
+  <div class="flex-1" aria-live="polite">
+    @if (selectedDayLabel(); as label) {
+      <section aria-labelledby="selected-day">
+        <h2 id="selected-day" class="text-xl font-bold">{{ label }}</h2>
+        <div class="mt-4 flex flex-wrap gap-2">
+          @for (slot of slotsOfSelectedDay(); track slot.startAt + slot.location.id) {
+            <button
+              type="button"
+              class="btn h-auto min-h-11 flex-col items-start gap-0 rounded-box px-4 py-2 font-normal"
+              [class]="
+                isSelected(slot)
+                  ? 'border-2 border-base-content bg-secondary/40'
+                  : 'border-base-300 bg-base-100'
+              "
+              [attr.aria-pressed]="isSelected(slot)"
+              [attr.aria-label]="formatHour(slot) + ', ' + slot.location.name"
+              (click)="selectSlot(slot)"
+            >
+              <span class="text-base font-semibold">{{ formatHour(slot) }}</span>
+              <span class="text-sm text-base-content/70">{{ slot.location.name }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>
+
+@if (isLoading()) {
+  <app-loading-indicator />
+} @else if (errorMessage()) {
+  <div role="alert" class="mt-6 alert alert-vertical alert-error sm:alert-horizontal">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm" (click)="loadSlots()">Réessayer</button>
+  </div>
+} @else if (slots().length === 0) {
+  <!-- État vide : aucun créneau dans le mois affiché -->
+  <div class="mt-6 flex flex-col items-start gap-3 text-base-content/80">
+    <p>Plus de créneau ce mois-ci.</p>
+    <button type="button" class="btn btn-outline btn-sm" (click)="showNextMonth()">
+      Voir le mois suivant →
+    </button>
+  </div>
+}
+@if (showSelectionError()) {
+  <p role="alert" class="mt-4 text-sm text-error">Choisissez un créneau pour continuer.</p>
+}
+<app-bottom-actions [withBackButton]="true">
+  <button
+    type="button"
+    class="btn btn-primary btn-lg btn-block lg:w-auto lg:px-8"
+    [class.opacity-60]="!reservation.slot()"
+    (click)="continue()"
+  >
+    Continuer
+  </button>
+</app-bottom-actions>
