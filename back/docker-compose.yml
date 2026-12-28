@@ -1,7 +1,9 @@
+name: coup-de-pouce-public   # nom propre à ce dossier, pour ne pas partager le volume avec un autre projet « back »
+
 services:
   db:
     image: postgres:17
-    container_name: coupdepouce-db
+    container_name: coupdepouce-db-public
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -19,7 +21,7 @@ services:
 
   mailpit:
     image: axllent/mailpit
-    container_name: coupdepouce-mailpit
+    container_name: coupdepouce-mailpit-public
     ports:
       - "1025:1025"
       - "8025:8025"
