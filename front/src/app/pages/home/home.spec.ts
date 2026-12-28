@@ -19,7 +19,7 @@ describe('Home', () => {
   it('mène au choix du niveau avec le bouton principal', () => {
     const button = page.querySelector('a[href="/reserver/niveau"]');
 
-    expect(button?.textContent).toContain('Réserver un cours');
+    expect(button?.textContent).toContain('Texte faux');
   });
 
   it('donne accès aux pages légales', () => {
